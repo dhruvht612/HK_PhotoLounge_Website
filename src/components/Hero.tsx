@@ -8,7 +8,7 @@ import { SITE } from "../data/site";
 
 const HeroCanvas = lazy(() => import("../three/HeroScene"));
 
-const CATEGORIES = ["Wildlife & birds", "Macro", "Weddings", "Events", "Newborn", "Landscape"];
+const CATEGORIES = ["Wildlife & Birds", "Macro", "Weddings", "Events", "Newborn", "Landscape"];
 
 function hasWebGL(): boolean {
   try {
@@ -47,7 +47,7 @@ export function Hero() {
   const layout = useHeroLayout();
   const reduced = useReducedMotion();
   const [ref, inView] = useInView<HTMLElement>("200px");
-  const pointer = useRef<PointerState>({ x: 0.7, y: 0.35, active: false });
+  const pointer = useRef<PointerState>({ x: 0.72, y: 0.38, active: false });
   const [ready, setReady] = useState(false);
   const webgl = useMemo(() => hasWebGL(), []);
 
@@ -64,15 +64,22 @@ export function Hero() {
 
   return (
     <section id="home" ref={ref} className="hero" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}>
-      <h1 className="hero__wordmark">
-        <span>HK</span> <span>PHOTO</span>
-        <span className="hero__l2">LOUNGE</span>
+      <div className="hero__ambient" aria-hidden="true" />
+      <p className="hero__by" aria-hidden="true">
+        <span className="hero__by-line" />
+        Photography by {SITE.photographer}
+      </p>
+
+      <h1 className="hero__wordmark" aria-label="HK Photo Lounge">
+        <span className="hero__w1">HK</span>
+        <span className="hero__w2">PHOTO</span>
+        <span className="hero__w3">LOUNGE</span>
       </h1>
 
       <div
         className={`hero__stage ${ready || !webgl ? "is-ready" : ""}`}
         role="img"
-        aria-label="Photographic prints by Harikishan Thakar floating in a diagonal exhibition"
+        aria-label="A cinematic arrangement of photographic prints by Harikishan Thakar, floating in an exhibition space"
       >
         {webgl ? (
           <Suspense fallback={null}>
@@ -83,21 +90,16 @@ export function Hero() {
         )}
       </div>
 
-      <p className="hero__by">Photography by {SITE.photographer}</p>
-
       <div className="hero__bottom">
-        <nav className="hero__cats" aria-label="Photography categories">
-          {CATEGORIES.map((c) => (
-            <a key={c} href="#services">
-              {c}
-            </a>
-          ))}
-        </nav>
-        <div className="hero__copy">
+        <div className="hero__copy hero__copy--left">
+          <p className="eyebrow hero__eyebrow">The Portfolio</p>
           <p className="hero__headline">
             Every Frame.
             <br />A Story Untold.
           </p>
+        </div>
+
+        <div className="hero__copy hero__copy--right">
           <p className="hero__lede">Photography that captures the extraordinary in life's most meaningful moments.</p>
           <div className="hero__actions">
             <a className="btn btn--solid" href="#contact">
@@ -109,6 +111,15 @@ export function Hero() {
           </div>
         </div>
       </div>
+
+      <nav className="hero__cats" aria-label="Photography categories">
+        {CATEGORIES.map((c, i) => (
+          <a key={c} href="#services">
+            <span className="hero__cat-index">0{i + 1}</span>
+            {c}
+          </a>
+        ))}
+      </nav>
     </section>
   );
 }

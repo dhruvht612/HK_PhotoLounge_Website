@@ -1,29 +1,33 @@
 :root {
-  --bg: #000000;
-  --bg-2: #0a0a0a;
-  --surface: #141413;
-  --text: #f5f2ec;
-  --text-2: #a7a39c;
-  /* #77736D from the brief is 4.46:1 on black, so it is for large text only. */
-  --muted: #77736d;
-  /* Use this for small muted text: 5.8:1 on black. */
-  --muted-aa: #8a867f;
-  --accent: #b8a58a;
-  --error: #e6a38c;
-  --border: rgba(245, 242, 236, 0.14);
-  --border-strong: rgba(245, 242, 236, 0.4);
+  /* 60-30-10 */
+  --obsidian: #10110f;
+  --ivory: #f1eee6;
+  --bronze: #b69a72;
+
+  --bg: var(--obsidian);
+  --bg-2: #161715; /* obsidian lifted, same hue family */
+  --surface: #191a18;
+  --text: var(--ivory);
+  --text-2: rgba(241, 238, 230, 0.72);
+  --muted: rgba(241, 238, 230, 0.56);
+  --muted-aa: rgba(241, 238, 230, 0.66);
+  --accent: var(--bronze);
+  --error: var(--bronze);
+  --border: rgba(241, 238, 230, 0.14);
+  --border-strong: rgba(241, 238, 230, 0.34);
+  --bronze-line: rgba(182, 154, 114, 0.42);
 
   --serif: "Libre Caslon Display", "Times New Roman", Times, serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --edge: clamp(20px, 3.34vw, 48px);
-  --gutter: clamp(20px, 4.45vw, 64px);
+  --edge: clamp(20px, 3.6vw, 56px);
+  --gutter: clamp(20px, 4.45vw, 72px);
   --max: 1440px;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.16, 1.35, 0.3, 1);
 
-  --header-h: 88px;
+  --header-h: 92px;
 }
 
 @media (max-width: 1023px) {

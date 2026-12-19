@@ -29,17 +29,26 @@ export function Services({ onPortfolio, onAsk }: Props) {
     <section id="services" className="services" aria-labelledby="services-title">
       <div className="wrap">
         <header className="services__head">
-          <h2 id="services-title" className="h-l">
-            Six kinds
-            <br />
-            of photography.
-          </h2>
-          <p className="body-l services__note">Based in Brampton, Ontario. Booked across the Greater Toronto Area.</p>
+          <div className="services__intro">
+            <p className="eyebrow section-kicker">Photography Services</p>
+            <h2 id="services-title" className="h-l">
+              Six ways
+              <br />
+              of seeing.
+            </h2>
+          </div>
+          <p className="body-l services__note">
+            From quiet details to once-in-a-lifetime celebrations, each session is photographed with care across Brampton and the
+            Greater Toronto Area.
+          </p>
         </header>
 
         <div className="services__grid">
           <article className="plate plate--wildlife">
-            <Photo photo={photoById("eagle-in-flight")} ratio={16 / 9} />
+            <div className="plate__media">
+              <Photo photo={photoById("eagle-in-flight")} ratio={16 / 9} />
+            </div>
+            <p className="plate__index">01</p>
             <h3 className="title-m">{wildlife.title}</h3>
             <p>{wildlife.blurb}</p>
             <ServiceLink s={wildlife} {...p} />
@@ -47,41 +56,50 @@ export function Services({ onPortfolio, onAsk }: Props) {
 
           <article className="plate plate--weddings">
             <div className="plate__media">
-              <span className="tag">Popular</span>
+              <span className="tag">Signature</span>
               <Photo photo={photoById("traditional-splendor")} ratio={3 / 4} />
             </div>
+            <p className="plate__index">02</p>
             <h3 className="title-m">{weddings.title}</h3>
             <p>{weddings.blurb}</p>
             <ServiceLink s={weddings} {...p} />
           </article>
 
           <article className="plate plate--macro">
-            <Photo photo={photoById("intricate-details")} ratio={1} className="is-circle" />
+            <div className="plate__media">
+              <Photo photo={photoById("intricate-details")} ratio={1} className="is-circle" />
+            </div>
+            <p className="plate__index">03</p>
             <h3 className="title-m">{macro.title}</h3>
             <p>{macro.blurb}</p>
             <ServiceLink s={macro} {...p} />
           </article>
 
           <article className="plate plate--events">
-            <div className="plate__strip">
-              <Photo photo={photoById("grand-celebration")} ratio={3 / 4} />
-              <Photo photo={{ title: "Milestone Moments" }} ratio={3 / 4} />
-              <Photo photo={{ title: "Birthdays" }} ratio={3 / 4} />
+            <div className="plate__media">
+              <Photo photo={photoById("grand-celebration")} ratio={4 / 5} />
             </div>
+            <p className="plate__index">04</p>
             <h3 className="title-m">{events.title}</h3>
             <p>{events.blurb}</p>
             <ServiceLink s={events} {...p} />
           </article>
 
           <article className="plate plate--newborn">
-            <Photo photo={{ title: "Newborn & Baby Shower" }} ratio={4 / 5} className="is-arch" />
+            <div className="plate__media">
+              <Photo photo={{ title: "Newborn & Baby Shower", category: "Portrait session" }} ratio={4 / 5} className="is-arch" />
+            </div>
+            <p className="plate__index">05</p>
             <h3 className="title-m">{newborn.title}</h3>
             <p>{newborn.blurb}</p>
             <ServiceLink s={newborn} {...p} />
           </article>
 
           <article className="plate plate--landscape">
-            <Photo photo={photoById("misty-morning")} ratio={2.6} className="is-letterbox" />
+            <div className="plate__media">
+              <Photo photo={photoById("misty-morning")} ratio={2.5} className="is-letterbox" />
+            </div>
+            <p className="plate__index">06</p>
             <h3 className="title-m">{landscape.title}</h3>
             <p>{landscape.blurb}</p>
             <ServiceLink s={landscape} {...p} />

@@ -7,14 +7,14 @@ const placeholders = new Map<string, THREE.Texture>();
 const listeners = new Map<string, Set<(t: THREE.Texture, aspect: number) => void>>();
 const dims = new Map<string, number>();
 
-const TONES = ["#1b1a18", "#161615", "#201e1b", "#131312"];
+const TONES = ["#191a18", "#141513", "#1d1d1a", "#121311"];
 
 /** A dark card with the category and title, used until (or instead of) the real file. */
 export function placeholderTexture(photo: PhotoItem): THREE.Texture {
   const hit = placeholders.get(photo.id);
   if (hit) return hit;
-  const W = 256;
-  const H = Math.max(96, Math.round(W / photo.ratio));
+  const W = 320;
+  const H = Math.max(140, Math.round(W / photo.ratio));
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -22,13 +22,19 @@ export function placeholderTexture(photo: PhotoItem): THREE.Texture {
   if (g) {
     g.fillStyle = TONES[photo.id.length % TONES.length];
     g.fillRect(0, 0, W, H);
-    g.fillStyle = "#a8a399";
-    g.font = "500 15px Inter, system-ui, sans-serif";
+    // subtle frame line
+    g.strokeStyle = "rgba(182,154,114,0.28)";
+    g.lineWidth = 1;
+    g.strokeRect(16, 16, W - 32, H - 32);
+
+    g.fillStyle = "#b69a72";
+    g.font = "500 11px Inter, system-ui, sans-serif";
     g.textBaseline = "alphabetic";
-    g.fillText(photo.category, 14, H - 34);
-    g.fillStyle = "#d9d4c9";
-    g.font = "500 18px Inter, system-ui, sans-serif";
-    g.fillText(photo.title, 14, H - 12, W - 24);
+    g.fillText(photo.category.toUpperCase(), 28, H - 44);
+
+    g.fillStyle = "#f1eee6";
+    g.font = "400 24px 'Libre Caslon Display', Georgia, serif";
+    g.fillText(photo.title, 28, H - 20, W - 56);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -99,15 +105,23 @@ let sheen: THREE.Texture | null = null;
 export function sheenTexture(): THREE.Texture {
   if (sheen) return sheen;
   const c = document.createElement("canvas");
-  c.width = c.height = 128;
+  c.width = c.height = 256;
   const g = c.getContext("2d");
   if (g) {
-    const grad = g.createLinearGradient(0, 0, 128, 128);
-    grad.addColorStop(0, "rgba(255,255,255,0.16)");
-    grad.addColorStop(0.38, "rgba(255,255,255,0)");
-    grad.addColorStop(1, "rgba(0,0,0,0.38)");
+    const grad = g.createLinearGradient(0, 0, 256, 256);
+    grad.addColorStop(0, "rgba(241,238,230,0.18)");
+    grad.addColorStop(0.28, "rgba(241,238,230,0.04)");
+    grad.addColorStop(0.52, "rgba(0,0,0,0)");
+    grad.addColorStop(1, "rgba(0,0,0,0.34)");
     g.fillStyle = grad;
-    g.fillRect(0, 0, 128, 128);
+    g.fillRect(0, 0, 256, 256);
+
+    // faint top edge catch light
+    const top = g.createLinearGradient(0, 0, 0, 60);
+    top.addColorStop(0, "rgba(182,154,114,0.16)");
+    top.addColorStop(1, "rgba(182,154,114,0)");
+    g.fillStyle = top;
+    g.fillRect(0, 0, 256, 60);
   }
   sheen = new THREE.CanvasTexture(c);
   sheen.colorSpace = THREE.SRGBColorSpace;

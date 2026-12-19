@@ -71,12 +71,13 @@ export function MobileMenu({ open, active, onClose }: Props) {
         >
           <div className="menu__bar">
             <a className="header__brand" href="#home" onClick={onClose}>
-              HK Photo Lounge
+              <span className="header__name">HK Photo Lounge</span>
+              <span className="header__descriptor">Photography by Harikishan Thakar</span>
             </a>
             <button ref={closeBtn} type="button" className="header__menu" onClick={onClose} aria-label="Close menu">
               <span className="header__menu-label">Close</span>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
               </svg>
             </button>
           </div>
@@ -89,23 +90,25 @@ export function MobileMenu({ open, active, onClose }: Props) {
                 onClick={onClose}
                 className={active === s.id ? "is-active" : undefined}
                 aria-current={active === s.id ? "location" : undefined}
-                initial={reduced ? false : { opacity: 0, y: 14 }}
+                initial={reduced ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: reduced ? 0 : 0.06 + i * 0.045, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+                transition={{ delay: reduced ? 0 : 0.05 + i * 0.04, duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
               >
-                {s.label}
+                <span className="menu__index">0{i + 1}</span>
+                <span>{s.label}</span>
               </motion.a>
             ))}
           </nav>
 
           <div className="menu__foot">
-            <a className="btn btn--solid" href="#contact" onClick={onClose}>
-              Book a session
-            </a>
             <div className="menu__contact">
               <a href={SITE.phoneHref}>{SITE.phone}</a>
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+              <span className="caption">{SITE.locationLong}</span>
             </div>
+            <a className="btn btn--solid" href="#contact" onClick={onClose}>
+              Book a session
+            </a>
             <ul className="menu__social" aria-label="Social media">
               {SITE.socials.map((s) => (
                 <li key={s.label}>

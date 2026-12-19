@@ -5,7 +5,7 @@ const FACTS: [string, string][] = [
   ["Based in", "Brampton, Ontario"],
   ["Serving", "Greater Toronto Area"],
   ["Experience", "10+ years"],
-  ["Genres", "Macro, wildlife, events, weddings, portraits"],
+  ["Focus", "Wildlife, macro, weddings, events, portraits"],
 ];
 
 export function About() {
@@ -21,20 +21,25 @@ export function About() {
         </figure>
 
         <div className="about__text">
+          <p className="eyebrow section-kicker">The Photographer</p>
           <h2 id="about-title" className="h-l">
             Beyond the Frame.
             <br />
             Into the Moment.
           </h2>
+          <p className="about__lede">
+            Harikishan Thakar is a photographer based in Brampton, Ontario, creating work that feels intimate, patient, and
+            alive with detail.
+          </p>
           <div className="about__cols">
             <div className="about__copy">
               <p className="body-l">
-                Harikishan Thakar is a photographer based in Brampton, Ontario, working with families and communities across the
-                Greater Toronto Area.
+                His lens moves between the very small and the very grand: the delicate structure of a garden detail, the quiet
+                power of wildlife, and the emotion carried through family milestones.
               </p>
               <p className="body-l">
-                His work moves between the very small and the very large: macro studies of garden details, birds and wildlife,
-                Indian and Punjabi weddings, events, and newborn sessions.
+                From Indian and Punjabi weddings to newborn sessions, events, and landscapes, every photograph is made to hold a
+                story long after the moment has passed.
               </p>
             </div>
             <dl className="about__facts">
@@ -60,6 +65,7 @@ export function About() {
 
         <blockquote className="about__quote">
           <p className="t-display">Do not stop the Imagination. It will create endless fun and joy.</p>
+          <cite>Harikishan Thakar</cite>
         </blockquote>
       </div>
     </section>
