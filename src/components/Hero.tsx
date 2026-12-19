@@ -1,6 +1,8 @@
 import { motion, type Variants } from "framer-motion";
 import { photoUrl } from "../data/photos";
 import { useReducedMotion } from "../hooks/useMediaQuery";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
 import { ThreeCanonCamera } from "./ThreeCanonCamera";
 
 // Layout and entrance adapted from Watermelon UI hero-21, in this site's own tokens.
@@ -100,7 +102,20 @@ export function Hero() {
         </motion.p>
       </div>
     <div className="hero__camera-wrapper" style={{ position: "absolute", right: 24, top: "50%", transform: "translateY(-50%)", zIndex: 10 }}>
-      <ThreeCanonCamera reducedMotion={reduced} />
+      <Canvas
+        camera={{ position: [0, 0, 4], fov: 40 }}
+        gl={{ antialias: true, alpha: true }}
+        style={{
+          width: 280,
+          height: 200,
+        }}
+      >
+        <ThreeCanonCamera reducedMotion={reduced} />
+        <ambientLight intensity={0.5} />
+        <directionalLight position={[5, 5, 5]} intensity={1.5} color="#b69a72" />
+        <directionalLight position={[-5, -5, -5]} intensity={0.8} color="#444444" />
+        <OrbitControls enableDamping={true} dampingFactor={0.05} enablePan={false} enableZoom={false} rotateSpeed={0.3} />
+      </Canvas>
     </div>
     </motion.section>
   );
