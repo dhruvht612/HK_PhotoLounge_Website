@@ -87,7 +87,7 @@ export function Services({ onPortfolio, onAsk }: Props) {
 
           <article className="plate plate--newborn">
             <div className="plate__media">
-              <Photo photo={{ title: "Newborn & Baby Shower", category: "Portrait session" }} ratio={4 / 5} className="is-arch" />
+              <Photo photo={{ title: "Newborn & Baby Shower", category: "Portrait session", file: "newborn.jpg", ratio: 3 / 2 }} ratio={4 / 5} className="is-arch" />
             </div>
             <p className="plate__index">05</p>
             <h3 className="title-m">{newborn.title}</h3>

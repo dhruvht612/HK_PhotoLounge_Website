@@ -10,6 +10,7 @@ import { About } from "./components/About";
 import { Services } from "./components/Services";
 import { Portfolio } from "./components/Portfolio";
 import { Testimonials } from "./components/Testimonials";
+import { Faq } from "./components/Faq";
 import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
 
@@ -46,6 +47,7 @@ export default function SiteApp() {
         <Services onPortfolio={openPortfolio} onAsk={ask} />
         <Portfolio filter={filter} onFilter={setFilter} />
         <Testimonials />
+        <Faq />
         <Contact session={session} onSession={setSession} focusSignal={focusSignal} />
       </main>
       <Footer />

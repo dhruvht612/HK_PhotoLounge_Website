@@ -16,11 +16,3 @@ export function useMediaQuery(query: string): boolean {
 }
 
 export const useReducedMotion = () => useMediaQuery("(prefers-reduced-motion: reduce)");
-
-export type HeroLayout = "desktop" | "tablet" | "mobile";
-
-export function useHeroLayout(): HeroLayout {
-  const desktop = useMediaQuery("(min-width: 1024px)");
-  const tablet = useMediaQuery("(min-width: 640px)");
-  return desktop ? "desktop" : tablet ? "tablet" : "mobile";
-}
