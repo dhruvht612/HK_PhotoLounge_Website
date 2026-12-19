@@ -11,19 +11,22 @@ export interface PhotoItem {
 }
 
 /**
- * The nine photographs published on hkphotolounge.com.
- * Drop the original files into /public/photos using these exact names.
+ * Stock stand-ins from Unsplash, titled to match the photographs on hkphotolounge.com.
+ * Replace each file in /public/photos with the original before launch.
  */
 export const PHOTOS: PhotoItem[] = [
-  { id: "scarlet-macaw", title: "Scarlet Macaw", category: "Wildlife", file: "hero-parrot.png", ratio: 4 / 5 },
-  { id: "misty-morning", title: "Misty Morning", category: "Landscape", file: "IMG_6769.JPG", ratio: 3 / 2 },
-  { id: "celebration-of-love", title: "Celebration of Love", category: "Weddings", file: "IMG_6690.JPG", ratio: 3 / 4 },
-  { id: "eagle-in-flight", title: "Eagle in Flight", category: "Wildlife", file: "hero-eagle.png", ratio: 16 / 10 },
-  { id: "intricate-details", title: "Intricate Details", category: "Macro", file: "IMG_0804.JPG", ratio: 1 },
-  { id: "traditional-splendor", title: "Traditional Splendor", category: "Weddings", file: "IMG_6443.JPG", ratio: 2 / 3 },
-  { id: "natures-gems", title: "Nature's Gems", category: "Macro", file: "IMG_6638.JPG", ratio: 4 / 3 },
-  { id: "grand-celebration", title: "Grand Celebration", category: "Events", file: "IMG_7196.JPG", ratio: 3 / 2 },
-  { id: "wildlife-portrait", title: "Wildlife Portrait", category: "Wildlife", file: "IMG_7175.JPG", ratio: 4 / 5 },
+  { id: "scarlet-macaw", title: "Scarlet Macaw", category: "Wildlife", file: "scarlet-macaw.jpg", ratio: 2 / 3 },
+  { id: "misty-morning", title: "Misty Morning", category: "Landscape", file: "misty-morning.jpg", ratio: 5 / 3 },
+  { id: "celebration-of-love", title: "Celebration of Love", category: "Weddings", file: "celebration-of-love.jpg", ratio: 4 / 5 },
+  { id: "eagle-in-flight", title: "Eagle in Flight", category: "Wildlife", file: "eagle-in-flight.jpg", ratio: 3 / 4 },
+  { id: "intricate-details", title: "Intricate Details", category: "Macro", file: "intricate-details.jpg", ratio: 4 / 3 },
+  { id: "traditional-splendor", title: "Traditional Splendor", category: "Weddings", file: "traditional-splendor.jpg", ratio: 2 / 3 },
+  { id: "natures-gems", title: "Nature's Gems", category: "Macro", file: "natures-gems.jpg", ratio: 3 / 2 },
+  { id: "grand-celebration", title: "Grand Celebration", category: "Events", file: "grand-celebration.jpg", ratio: 3 / 2 },
+  { id: "wildlife-portrait", title: "Wildlife Portrait", category: "Wildlife", file: "wildlife-portrait.jpg", ratio: 2 / 3 },
+  { id: "henna-and-bangles", title: "Henna and Bangles", category: "Weddings", file: "henna-and-bangles.jpg", ratio: 3 / 2 },
+  { id: "valley-at-dawn", title: "Valley at Dawn", category: "Landscape", file: "valley-at-dawn.jpg", ratio: 3 / 2 },
+  { id: "birthday-candles", title: "Birthday Candles", category: "Events", file: "birthday-candles.jpg", ratio: 2 / 3 },
 ];
 
 export const FILTERS = ["All", "Wildlife", "Macro", "Weddings", "Events", "Landscape"] as const;

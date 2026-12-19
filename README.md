@@ -1,7 +1,7 @@
 # HK Photo Lounge
 
 Single-page site for HK Photo Lounge (photographer Harikishan Thakar, Brampton, Ontario).
-React 18, TypeScript, Vite, Three.js through `@react-three/fiber`, and Framer Motion for the menu and viewer.
+React 18, TypeScript, Vite, and Framer Motion for the hero entrance, menu and viewer.
 
 ```bash
 npm install
@@ -12,12 +12,10 @@ npm run preview
 
 Node 20 or newer.
 
-## Add the photographs
+## Replace the stock photographs
 
-The site was built without access to the original files, so every photograph shows a placeholder
-until you add it. Copy the files into `public/photos/` using the names listed in
-`public/photos/README.md`. No code change is needed: the 3D hero, portfolio, viewer and
-service plates all pick them up.
+Every photograph is currently an Unsplash stand-in. Before launch, save the originals into
+`public/photos/` under the names listed in `public/photos/README.md`. No code change is needed.
 
 ## Contact form
 
@@ -32,20 +30,15 @@ The form validates name, email and phone, includes a hidden spam trap, and then:
 
 | Path | What it is |
 | --- | --- |
-| `src/data/` | All copy and content: photos, services, testimonials, contact details |
+| `src/data/` | All copy and content: photos, services, testimonials, questions, contact details |
 | `src/components/` | One file per section, plus Header, MobileMenu, Lightbox, Photo |
-| `src/three/layout.ts` | The hero wall: positions, sizes, tilt and lift for desktop, tablet and mobile |
-| `src/three/HeroScene.tsx` | The 3D scene: spring lift under the cursor, staggered entrance, idle float |
 | `src/styles/tokens.css` | Colour, type and spacing tokens from the design system |
 
 ## Hero behaviour
 
-- Prints lift toward the cursor on an under-damped spring, and the whole wall tilts slightly with it.
-- With nobody pointing, the lift point drifts slowly. Touch drags move it too.
-- `prefers-reduced-motion`: no entrance, float, drift or lift. The wall is static.
-- Browsers without WebGL get a flat version of the same wall.
-- The canvas stops rendering when the hero is off screen.
-- Three.js loads as a separate chunk, so the page text paints first.
+- One full-width photograph, with a letter-by-letter headline entrance and a floating portfolio card.
+- Below 1024px the photograph sits above the words instead of behind them.
+- `prefers-reduced-motion`: no entrance and no float.
 
 ## Accessibility
 
@@ -57,8 +50,8 @@ viewer, keyboard control of the viewer (arrows, Escape), labelled form fields wi
 
 - "10+ years" in About, and the wording of the About paragraphs, come from the site and the design
   review. They should be approved.
-- Services has three slots with no photo on the current site: Newborn, and two for Events. They stay
-  as quiet placeholders until photos exist.
+- The answers in `src/data/faq.ts`. They use only what the site already said, so add prices, turnaround and deposits if wanted.
+- All photographs are stock and need replacing with originals.
 - The footer line reads "Do not stop Imagination." while the About quote reads "Do not stop the Imagination."
   Both are copied from the existing site. Pick one.
 - Testimonials are the excerpts shown on the current site.

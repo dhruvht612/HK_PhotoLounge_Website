@@ -3,7 +3,7 @@ import { photoUrl, type PhotoItem } from "../data/photos";
 
 interface Props {
   /** A real photograph from the manifest, or a bare slot with only a label. */
-  photo?: Pick<PhotoItem, "title" | "file" | "ratio" | "category"> | { title: string; file?: undefined; ratio?: number; category?: string };
+  photo?: Pick<PhotoItem, "title"> & { file?: string; ratio?: number; category?: string };
   /** Fixed aspect ratio (width / height). Omit to follow the photo's own ratio. */
   ratio?: number;
   /** Let the box adopt the real image ratio once it loads (masonry). */
@@ -32,7 +32,7 @@ export function Photo({ photo, ratio, natural = false, alt, className = "", load
   const r = ratio ?? (natural ? naturalRatio : null) ?? photo?.ratio ?? 4 / 3;
   const title = photo?.title ?? "";
   const description =
-    alt ?? (title ? `${title}${photo?.category ? `, ${photo.category.toLowerCase()}` : ""}, photograph by Harikishan Thakar` : "");
+    alt ?? (title ? `${title}${photo?.category ? `, ${photo.category.toLowerCase()}` : ""}` : "");
 
   return (
     <div
