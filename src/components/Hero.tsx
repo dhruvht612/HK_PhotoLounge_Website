@@ -1,6 +1,7 @@
 import { motion, type Variants } from "framer-motion";
 import { photoUrl } from "../data/photos";
 import { useReducedMotion } from "../hooks/useMediaQuery";
+import { ThreeCanonCamera } from "./ThreeCanonCamera";
 
 // Layout and entrance adapted from Watermelon UI hero-21, in this site's own tokens.
 const HEADLINE = ["Every Frame.", "A Story Untold."];
@@ -98,6 +99,9 @@ export function Hero() {
           in Brampton and across the GTA
         </motion.p>
       </div>
+    <div className="hero__camera-wrapper" style={{ position: "absolute", right: 24, top: "50%", transform: "translateY(-50%)", zIndex: 10 }}>
+      <ThreeCanonCamera reducedMotion={reduced} />
+    </div>
     </motion.section>
   );
 }
