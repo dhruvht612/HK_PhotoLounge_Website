@@ -115,9 +115,7 @@ export function ThreeCanonCamera({
     >
       <group>
         {/* Camera body - main box */}
-        <mesh
-          position={new THREE.Vector3(0, 0, 0)}
-        >
+        <mesh>
           <boxGeometry args={[3.2, 2.4, 2.0]} />
           <meshStandardMaterial
             color={CANON_BLACK}
@@ -128,9 +126,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Camera grip - curved shape on right */}
-        <mesh
-          position={new THREE.Vector3(1.4, -0.1, 0.1)}
-        >
+        <mesh>
           <cylinderGeometry args={[0.8, 1.2, 1.6, 32]} rotation-x={-Math.PI / 2} />
           <meshStandardMaterial
             color={CANON_BLACK}
@@ -140,39 +136,27 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Lens barrel - cylinder extending forward */}
-        <mesh
-          position={new THREE.Vector3(2.8, 0, 0)}
-        >
+        <mesh>
           <cylinderGeometry args={[0.6, 0.5, 2.5, 32]} />
           <meshStandardMaterial
             color={CANON_GLASS}
-            roughness={0.1}
+            roughness={0.5}
             metalness={0.0}
-            opacity={0.9}
-            depthWrite={false}
-            side={THREE.DoubleSide}
           />
         </mesh>
 
         {/* Lens glass element inside the barrel */}
-        <mesh
-          position={new THREE.Vector3(2.9, 0, 0.15)}
-        >
+        <mesh>
           <sphereGeometry args={[0.3, 16, 16]} />
           <meshStandardMaterial
-            color={0x111111}
+            color={0x050505}
             roughness={0.0}
             metalness={0.0}
-            opacity={0.8}
-            depthWrite={false}
-            side={THREE.DoubleSide}
           />
         </mesh>
 
         {/* Lens ring details */}
-        <mesh
-          position={new THREE.Vector3(2.8, 0, 0.45)}
-        >
+        <mesh>
           <torusGeometry args={[0.35, 0.12, 16, 32]} />
           <meshStandardMaterial
             color={CANON_METAL}
@@ -182,9 +166,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Viewfinder */}
-        <mesh
-          position={new THREE.Vector3(-1.3, 1.0, 0.1)}
-        >
+        <mesh>
           <boxGeometry args={[0.5, 0.4, 0.3]} />
           <meshStandardMaterial
             color={CANON_DARK_GRAY}
@@ -194,9 +176,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Mode dial on top */}
-        <mesh
-          position={new THREE.Vector3(-1.1, 1.3, 0.2)}
-        >
+        <mesh>
           <torusGeometry args={[0.3, 0.08, 16, 32]} />
           <meshStandardMaterial
             color={CANON_METAL}
@@ -206,9 +186,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Control wheel */}
-        <mesh
-          position={new THREE.Vector3(-1.1, 0.6, 0.2)}
-        >
+        <mesh>
           <torusGeometry args={[0.2, 0.06, 16, 32]} />
           <meshStandardMaterial
             color={CANON_METAL}
@@ -218,9 +196,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Shutter button */}
-        <mesh
-          position={new THREE.Vector3(-1.5, 1.1, 0.35)}
-        >
+        <mesh>
           <sphereGeometry args={[0.1, 12, 12]} />
           <meshStandardMaterial
             color={CANON_BRONZE}
@@ -230,9 +206,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Top plate details */}
-        <mesh
-          position={new THREE.Vector3(0, 1.2, 0)}
-        >
+        <mesh>
           <boxGeometry args={[3.2, 0.1, 2.0]} />
           <meshStandardMaterial
             color={CANON_DARK_GRAY}
@@ -242,9 +216,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Rear dial */}
-        <mesh
-          position={new THREE.Vector3(1.5, -1.0, 0.2)}
-        >
+        <mesh>
           <torusGeometry args={[0.25, 0.07, 16, 32]} />
           <meshStandardMaterial
             color={CANON_METAL}
@@ -254,9 +226,7 @@ export function ThreeCanonCamera({
         </mesh>
 
         {/* Eye sensor / small detail */}
-        <mesh
-          position={new THREE.Vector3(-1.0, 0.8, 0.5)}
-        >
+        <mesh>
           <sphereGeometry args={[0.08, 12, 12]} />
           <meshStandardMaterial
             color={0x333333}
