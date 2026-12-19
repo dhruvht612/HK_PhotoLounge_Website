@@ -47,6 +47,8 @@ export function Footer() {
         </div>
         <p className="footer__legal">
           © {new Date().getFullYear()} {SITE.name}. All rights reserved. | {SITE.locationLong}
+          {/* Demo only: remove before launch, /admin has no login. */}
+          <a href="#/admin">Admin</a>
         </p>
       </div>
     </footer>
