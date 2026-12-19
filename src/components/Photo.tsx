@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { photoUrl, type PhotoItem } from "../data/photos";
 
 interface Props {
@@ -18,16 +18,11 @@ interface Props {
 
 /**
  * Renders a photograph from /public/photos. If the file is not there yet it
- * shows a quiet placeholder so the layout still holds.
+ * shows a quiet placeholder so the layout still holds. To swap the photo in place, change its `key`.
  */
 export function Photo({ photo, ratio, natural = false, alt, className = "", loading = "lazy", label = true, style }: Props) {
   const [state, setState] = useState<"loading" | "loaded" | "missing">(photo?.file ? "loading" : "missing");
   const [naturalRatio, setNaturalRatio] = useState<number | null>(null);
-
-  useEffect(() => {
-    setState(photo?.file ? "loading" : "missing");
-    setNaturalRatio(null);
-  }, [photo?.file]);
 
   const r = ratio ?? (natural ? naturalRatio : null) ?? photo?.ratio ?? 4 / 3;
   const title = photo?.title ?? "";

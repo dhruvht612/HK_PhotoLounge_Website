@@ -56,7 +56,7 @@ function Letters({ text }: { text: string }) {
 export function Hero() {
   const reduced = useReducedMotion();
   return (
-    <motion.section id="home" className="hero" variants={section} initial={reduced ? false : "hidden"} animate="visible">
+    <motion.section className="hero" variants={section} initial={reduced ? false : "hidden"} animate="visible">
       <motion.div className="hero__bg" variants={backdrop}>
         <img
           src={photoUrl("hero-photographer.jpg")}
@@ -76,7 +76,7 @@ export function Hero() {
         <motion.p className="hero__lede" variants={rise}>
           Photography that captures the extraordinary in life's most meaningful moments.
         </motion.p>
-        <motion.a className="hero__cta" href="#contact" variants={rise}>
+        <motion.a className="hero__cta" href="/contact" variants={rise}>
           Book a session
           <Arrow />
         </motion.a>
@@ -84,7 +84,7 @@ export function Hero() {
 
       <div className="hero__foot">
         <motion.div variants={card}>
-          <a className="hero__card" href="#portfolio">
+          <a className="hero__card" href="/portfolio">
             <img src={photoUrl("henna-and-bangles.jpg")} alt="" />
             <span>
               View portfolio

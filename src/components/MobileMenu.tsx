@@ -1,17 +1,17 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { SECTIONS, SITE, type SectionId } from "../data/site";
+import { NAV, SITE, isUnder } from "../data/site";
 import { useBodyLock } from "../hooks/useBodyLock";
 import { useReducedMotion } from "../hooks/useMediaQuery";
 
 interface Props {
   open: boolean;
-  active: SectionId;
+  path: string;
   onClose: () => void;
 }
 
-export function MobileMenu({ open, active, onClose }: Props) {
+export function MobileMenu({ open, path, onClose }: Props) {
   const reduced = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -70,7 +70,7 @@ export function MobileMenu({ open, active, onClose }: Props) {
           transition={{ duration: reduced ? 0 : 0.28, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <div className="menu__bar">
-            <a className="header__brand" href="#home" onClick={onClose}>
+            <a className="header__brand" href="/" onClick={onClose}>
               <span className="header__name">HK Photo Lounge</span>
               <span className="header__descriptor">Photography by Harikishan Thakar</span>
             </a>
@@ -83,13 +83,13 @@ export function MobileMenu({ open, active, onClose }: Props) {
           </div>
 
           <nav className="menu__links" aria-label="Menu">
-            {SECTIONS.map((s, i) => (
+            {NAV.map((s, i) => (
               <motion.a
-                key={s.id}
-                href={`#${s.id}`}
+                key={s.href}
+                href={s.href}
                 onClick={onClose}
-                className={active === s.id ? "is-active" : undefined}
-                aria-current={active === s.id ? "location" : undefined}
+                className={isUnder(path, s.href) ? "is-active" : undefined}
+                aria-current={isUnder(path, s.href) ? "page" : undefined}
                 initial={reduced ? false : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: reduced ? 0 : 0.05 + i * 0.04, duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
@@ -106,7 +106,7 @@ export function MobileMenu({ open, active, onClose }: Props) {
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               <span className="caption">{SITE.locationLong}</span>
             </div>
-            <a className="btn btn--solid" href="#contact" onClick={onClose}>
+            <a className="btn btn--solid" href="/contact" onClick={onClose}>
               Book a session
             </a>
             <ul className="menu__social" aria-label="Social media">

@@ -1,6 +1,6 @@
 # HK Photo Lounge
 
-Single-page site for HK Photo Lounge (photographer Harikishan Thakar, Brampton, Ontario).
+Multi-page site for HK Photo Lounge (photographer Harikishan Thakar, Brampton, Ontario).
 React 18, TypeScript, Vite, and Framer Motion for the hero entrance, menu and viewer.
 
 ```bash
@@ -17,6 +17,25 @@ Node 20 or newer.
 Every photograph is currently an Unsplash stand-in. Before launch, save the originals into
 `public/photos/` under the names listed in `public/photos/README.md`. No code change is needed.
 
+## Pages
+
+| Address | What it is |
+| --- | --- |
+| `/` | Hero, then a section for each main page |
+| `/about` | Harikishan and his work |
+| `/photography` | The six kinds of session |
+| `/photography/<id>` | One page per session, from `src/data/services.ts` |
+| `/portfolio` | All photographs. `?show=weddings` opens it filtered |
+| `/questions` | The FAQ |
+| `/contact` | The form. `?session=weddings` preselects the type of session |
+| `/#/admin` | Demo dashboard, no login |
+
+The navigation bar holds About, Photography, Portfolio and "Book a session" (`NAV` in `src/data/site.ts`).
+Questions and the session pages are linked from the footer and from the pages themselves.
+
+To add a page, add its title and description to `src/data/pages.ts` and its content to `view()` in `src/SiteApp.tsx`.
+Each page sits over one photograph (`bg` on `Page` in `src/components/Backdrop.tsx`).
+
 ## Contact form
 
 The form validates name, email and phone, includes a hidden spam trap, and then:
@@ -31,6 +50,8 @@ The form validates name, email and phone, includes a hidden spam trap, and then:
 | Path | What it is |
 | --- | --- |
 | `src/data/` | All copy and content: photos, services, testimonials, questions, contact details |
+| `src/pages/` | The home page and the session page |
+| `src/lib/router.ts` | Page changes without a reload |
 | `src/components/` | One file per section, plus Header, MobileMenu, Lightbox, Photo |
 | `src/styles/tokens.css` | Colour, type and spacing tokens from the design system |
 
@@ -42,7 +63,7 @@ The form validates name, email and phone, includes a hidden spam trap, and then:
 
 ## Accessibility
 
-Skip link, scroll-spy navigation with `aria-current`, focus trapping and focus return in the menu and
+Skip link, `aria-current` on the navigation, focus moved to the new page when a link is followed, focus trapping and focus return in the menu and
 viewer, keyboard control of the viewer (arrows, Escape), labelled form fields with inline errors, and
 44px minimum touch targets. Small muted text uses `#8A867F` (5.8:1 on black), not the brief's `#77736D` (4.46:1).
 
@@ -51,6 +72,7 @@ viewer, keyboard control of the viewer (arrows, Escape), labelled form fields wi
 - "10+ years" in About, and the wording of the About paragraphs, come from the site and the design
   review. They should be approved.
 - The answers in `src/data/faq.ts`. They use only what the site already said, so add prices, turnaround and deposits if wanted.
+- The intro and "What to send me" text for each session in `src/data/services.ts`.
 - All photographs are stock and need replacing with originals.
 - The footer line reads "Do not stop Imagination." while the About quote reads "Do not stop the Imagination."
   Both are copied from the existing site. Pick one.
@@ -59,4 +81,5 @@ viewer, keyboard control of the viewer (arrows, Escape), labelled form fields wi
 ## Deploy
 
 `npm run build`, then upload `dist/` to any static host (Vercel, Netlify, Cloudflare Pages, S3).
-There is no router, so no rewrite rules are needed.
+The build writes an HTML file for every page plus `404.html`, so no rewrite rules are needed.
+It expects to be at the root of a domain.

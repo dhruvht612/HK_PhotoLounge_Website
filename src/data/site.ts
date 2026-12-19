@@ -15,15 +15,15 @@ export const SITE = {
   ],
 } as const;
 
-export const SECTIONS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "services", label: "Photography" },
-  { id: "portfolio", label: "Portfolio" },
-  { id: "contact", label: "Contact" },
+/** The navigation bar. The brand links home and "Book a session" links to the contact page. */
+export const NAV = [
+  { href: "/about", label: "About" },
+  { href: "/photography", label: "Photography" },
+  { href: "/portfolio", label: "Portfolio" },
 ] as const;
 
-export type SectionId = (typeof SECTIONS)[number]["id"];
+/** A link stays marked while the visitor is on one of the pages under it. */
+export const isUnder = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
 
 export const SESSION_TYPES = [
   "Wildlife & Birds",

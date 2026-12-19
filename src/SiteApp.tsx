@@ -1,54 +1,108 @@
-import { useCallback, useState } from "react";
-import type { Filter } from "./data/photos";
-import { SESSION_TYPES, type SessionType } from "./data/site";
-import { useScrollSpy } from "./hooks/useScrollSpy";
-import { scrollToSection } from "./lib/scroll";
+import { useCallback, useEffect, useState } from "react";
+import { PAGES } from "./data/pages";
+import { SERVICES } from "./data/services";
+import { pathOf, useUrl } from "./lib/router";
+import { About } from "./components/About";
+import { BookPanel, Page } from "./components/Backdrop";
+import { Contact } from "./components/Contact";
+import { Faq } from "./components/Faq";
+import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { MobileMenu } from "./components/MobileMenu";
-import { Hero } from "./components/Hero";
-import { About } from "./components/About";
-import { Services } from "./components/Services";
 import { Portfolio } from "./components/Portfolio";
-import { Testimonials } from "./components/Testimonials";
-import { Faq } from "./components/Faq";
-import { Contact } from "./components/Contact";
-import { Footer } from "./components/Footer";
+import { Services } from "./components/Services";
+import { Home } from "./pages/Home";
+import { ServicePage } from "./pages/ServicePage";
+
+/** Add a page here and in data/pages.ts. */
+function view(path: string, query: URLSearchParams) {
+  const service = Object.values(SERVICES).find((s) => path === `/photography/${s.id}`);
+  if (service) return <ServicePage s={service} />;
+
+  switch (path) {
+    case "/":
+      return <Home />;
+    case "/about":
+      return (
+        <Page
+          bg="bg-about.webp"
+          title="Harikishan Thakar"
+          lede="A photographer based in Brampton, Ontario, creating work that feels intimate, patient, and alive with detail."
+        >
+          <About />
+          <BookPanel />
+        </Page>
+      );
+    case "/photography":
+      return (
+        <Page
+          bg="bg-photography.webp"
+          title="Photography"
+          lede="From quiet details to once-in-a-lifetime celebrations, each session is photographed with care across Brampton and the Greater Toronto Area."
+        >
+          <Services />
+          <BookPanel />
+        </Page>
+      );
+    case "/portfolio":
+      return (
+        <Page bg="bg-portfolio.webp" title="Portfolio" lede="Wildlife, weddings, and intimate detail.">
+          <Portfolio shown={query.get("show")} />
+          <BookPanel />
+        </Page>
+      );
+    case "/questions":
+      return (
+        <Page bg="bg-questions.webp" title="Questions" lede="How to book, and what I photograph.">
+          <Faq />
+          <BookPanel />
+        </Page>
+      );
+    case "/contact":
+      return (
+        <Page bg="bg-contact.webp">
+          <Contact asked={query.get("session")} />
+        </Page>
+      );
+    default:
+      return (
+        <Page bg="bg-questions.webp" title="This page does not exist." lede="The address may be mistyped, or the page may have moved.">
+          <p className="wrap page__way">
+            <a className="btn btn--solid" href="/">
+              Go to the home page
+            </a>
+          </p>
+        </Page>
+      );
+  }
+}
 
 export default function SiteApp() {
-  const active = useScrollSpy();
+  const url = useUrl();
+  const path = pathOf(url);
   const [menu, setMenu] = useState(false);
-  const [filter, setFilter] = useState<Filter>("All");
-  const [session, setSession] = useState<SessionType>(SESSION_TYPES[0]);
-  const [focusSignal, setFocusSignal] = useState(0);
-
   const closeMenu = useCallback(() => setMenu(false), []);
 
-  const openPortfolio = useCallback((f: Filter) => {
-    setFilter(f);
-    scrollToSection("portfolio");
-  }, []);
-
-  const ask = useCallback((s: SessionType) => {
-    setSession(s);
-    setFocusSignal((n) => n + 1);
-    scrollToSection("contact");
-  }, []);
+  useEffect(() => {
+    document.title = PAGES.find((p) => p.path === path)?.title ?? "Page not found | HK Photo Lounge";
+  }, [path]);
 
   return (
     <>
-      <a className="skip-link" href="#about">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
         Skip to content
       </a>
-      <Header active={active} menuOpen={menu} onMenu={() => setMenu(true)} />
-      <MobileMenu open={menu} active={active} onClose={closeMenu} />
-      <main>
-        <Hero />
-        <About />
-        <Services onPortfolio={openPortfolio} onAsk={ask} />
-        <Portfolio filter={filter} onFilter={setFilter} />
-        <Testimonials />
-        <Faq />
-        <Contact session={session} onSession={setSession} focusSignal={focusSignal} />
+      <Header path={path} menuOpen={menu} onMenu={() => setMenu(true)} />
+      <MobileMenu open={menu} path={path} onClose={closeMenu} />
+      <main id="main" tabIndex={-1} key={path}>
+        {view(path, url.searchParams)}
       </main>
       <Footer />
     </>
