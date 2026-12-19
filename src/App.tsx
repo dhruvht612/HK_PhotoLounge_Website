@@ -1,54 +1,24 @@
-import { useCallback, useState } from "react";
-import type { Filter } from "./data/photos";
-import { SESSION_TYPES, type SessionType } from "./data/site";
-import { useScrollSpy } from "./hooks/useScrollSpy";
-import { scrollToSection } from "./lib/scroll";
-import { Header } from "./components/Header";
-import { MobileMenu } from "./components/MobileMenu";
-import { Hero } from "./components/Hero";
-import { About } from "./components/About";
-import { Services } from "./components/Services";
-import { Portfolio } from "./components/Portfolio";
-import { Testimonials } from "./components/Testimonials";
-import { Contact } from "./components/Contact";
-import { Footer } from "./components/Footer";
+import { lazy, Suspense, useEffect, useState } from "react";
+import SiteApp from "./SiteApp";
+
+// Loaded only at #/admin, so visitors to the public site never download it.
+const AdminApp = lazy(() => import("./admin/AdminApp"));
+
+const atAdmin = () => /^#\/admin(\/|$)/.test(window.location.hash);
 
 export default function App() {
-  const active = useScrollSpy();
-  const [menu, setMenu] = useState(false);
-  const [filter, setFilter] = useState<Filter>("All");
-  const [session, setSession] = useState<SessionType>(SESSION_TYPES[0]);
-  const [focusSignal, setFocusSignal] = useState(0);
+  const [admin, setAdmin] = useState(atAdmin);
 
-  const closeMenu = useCallback(() => setMenu(false), []);
-
-  const openPortfolio = useCallback((f: Filter) => {
-    setFilter(f);
-    scrollToSection("portfolio");
+  useEffect(() => {
+    const onHash = () => setAdmin(atAdmin());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const ask = useCallback((s: SessionType) => {
-    setSession(s);
-    setFocusSignal((n) => n + 1);
-    scrollToSection("contact");
-  }, []);
-
+  if (!admin) return <SiteApp />;
   return (
-    <>
-      <a className="skip-link" href="#about">
-        Skip to content
-      </a>
-      <Header active={active} menuOpen={menu} onMenu={() => setMenu(true)} />
-      <MobileMenu open={menu} active={active} onClose={closeMenu} />
-      <main>
-        <Hero />
-        <About />
-        <Services onPortfolio={openPortfolio} onAsk={ask} />
-        <Portfolio filter={filter} onFilter={setFilter} />
-        <Testimonials />
-        <Contact session={session} onSession={setSession} focusSignal={focusSignal} />
-      </main>
-      <Footer />
-    </>
+    <Suspense fallback={<p className="wrap" style={{ paddingTop: 80 }} role="status">Opening the studio…</p>}>
+      <AdminApp />
+    </Suspense>
   );
 }
