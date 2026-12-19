@@ -21,6 +21,13 @@ launch: save each original here under the same file name and nothing else has to
 | hero-photographer.jpg | Hero background, 2400px wide | | photo-1542038784456-1ea8e935640e |
 | hero-photographer-sm.jpg | Same picture, 1400px wide | | photo-1542038784456-1ea8e935640e |
 | footer-camera.webp | Footer picture, cut out with a transparent top | | photo-1502982720700-bfff97f2ecac |
+| bg-about.webp | Background: About | | [Kyle Loftus](https://unsplash.com/photos/silhouette-of-man-carrying-camera-near-mountains-during-sunset-l9FTWfrTgg8) |
+| bg-photography.webp | Background: Photography | | photo-1512790182412-b19e6d62bc39 |
+| bg-portfolio.webp | Background: Portfolio | | [Unsplash](https://unsplash.com/photos/a-couple-of-photos-sitting-on-top-of-a-wooden-table-hCDDcGHMptk) |
+| bg-contact.webp | Background: Contact | | [Unsplash](https://unsplash.com/photos/vintage-camera-and-old-letters-on-a-wooden-table-cTLtj39gfdg) |
+| bg-questions.webp | Background: Questions and the not-found page | | [Unsplash](https://unsplash.com/photos/a-close-up-of-a-camera-on-a-black-background-oOp7PGtX1Qs) |
+
+The session pages use a portfolio photograph as their background (`bg` in `src/data/services.ts`).
 
 A bare ID opens at `https://images.unsplash.com/<id>`.
 

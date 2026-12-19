@@ -193,7 +193,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           trigger={<Avatar name={db.settings.ownerName} />}
           items={[
             { label: 'Studio settings', icon: 'settings', href: href('settings') },
-            { label: 'View website', icon: 'external', href: '#home' },
+            { label: 'View website', icon: 'external', href: '/' },
           ]}
         />
       </div>

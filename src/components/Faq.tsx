@@ -3,7 +3,7 @@ import { FAQ } from "../data/faq";
 /** Layout from Watermelon UI faq-5. Sharing a `name` makes each group open one answer at a time. */
 export function Faq() {
   return (
-    <section id="faq" className="faq" aria-label="Frequently asked questions">
+    <section className="faq" aria-label="Frequently asked questions">
       <div className="wrap">
         {FAQ.map((group, g) => (
           <div key={group.title} className="faq__group">

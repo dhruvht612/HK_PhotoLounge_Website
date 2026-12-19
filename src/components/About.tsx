@@ -13,7 +13,7 @@ export function About() {
   const mist = photoById("misty-morning");
   const detail = photoById("intricate-details");
   return (
-    <section id="about" className="about" aria-labelledby="about-title">
+    <section className="about" aria-label="About Harikishan">
       <div className="wrap about__grid">
         <figure className="about__p1">
           <Photo photo={macaw} ratio={4 / 5} />
@@ -21,16 +21,6 @@ export function About() {
         </figure>
 
         <div className="about__text">
-          <p className="eyebrow section-kicker">The Photographer</p>
-          <h2 id="about-title" className="h-l">
-            Beyond the Frame.
-            <br />
-            Into the Moment.
-          </h2>
-          <p className="about__lede">
-            Harikishan Thakar is a photographer based in Brampton, Ontario, creating work that feels intimate, patient, and
-            alive with detail.
-          </p>
           <div className="about__cols">
             <div className="about__copy">
               <p className="body-l">

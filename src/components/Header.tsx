@@ -1,33 +1,33 @@
-import { SECTIONS, type SectionId } from "../data/site";
-import { useScrolled } from "../hooks/useScrollSpy";
+import { NAV, isUnder } from "../data/site";
+import { useScrolled } from "../hooks/useScrolled";
 
 interface Props {
-  active: SectionId;
+  path: string;
   menuOpen: boolean;
   onMenu: () => void;
 }
 
-export function Header({ active, menuOpen, onMenu }: Props) {
+export function Header({ path, menuOpen, onMenu }: Props) {
   const scrolled = useScrolled();
   return (
     <header className={`header ${scrolled ? "is-scrolled" : ""}`}>
-      <a className="header__brand" href="#home" aria-label="HK Photo Lounge, home">
+      <a className="header__brand" href="/" aria-label="HK Photo Lounge, home">
         <span className="header__name">HK Photo Lounge</span>
         <span className="header__descriptor">Photography by Harikishan Thakar</span>
       </a>
       <nav className="header__nav" aria-label="Primary">
-        {SECTIONS.map((s) => (
+        {NAV.map((s) => (
           <a
-            key={s.id}
-            href={`#${s.id}`}
-            className={active === s.id ? "is-active" : undefined}
-            aria-current={active === s.id ? "location" : undefined}
+            key={s.href}
+            href={s.href}
+            className={isUnder(path, s.href) ? "is-active" : undefined}
+            aria-current={isUnder(path, s.href) ? "page" : undefined}
           >
             {s.label}
           </a>
         ))}
       </nav>
-      <a className="btn btn--ghost header__cta" href="#contact">
+      <a className="btn btn--ghost header__cta" href="/contact">
         Book a session
       </a>
       <button

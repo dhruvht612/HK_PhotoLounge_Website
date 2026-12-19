@@ -26,7 +26,7 @@ function Byline({ t }: { t: Testimonial }) {
 
 export function Testimonials() {
   return (
-    <section id="testimonials" className="testimonials" aria-labelledby="testimonials-title">
+    <section className="testimonials" aria-labelledby="testimonials-title">
       <div className="wrap">
         <h2 id="testimonials-title" className="h-l">
           In their words.

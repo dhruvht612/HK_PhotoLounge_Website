@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { photoUrl } from "../data/photos";
-import { SECTIONS, SESSION_TYPES, SITE } from "../data/site";
+import { SERVICES } from "../data/services";
+import { NAV, SITE } from "../data/site";
 import { useReducedMotion } from "../hooks/useMediaQuery";
 
 /** Layout from Watermelon UI footer-16: the name rises from behind a cut-out photograph. */
@@ -44,22 +45,25 @@ export function Footer() {
             <nav aria-label="Pages">
               <h2>Pages</h2>
               <ul>
-                {SECTIONS.map((s) => (
-                  <li key={s.id}>
-                    <a href={`#${s.id}`}>{s.label}</a>
+                {NAV.map((s) => (
+                  <li key={s.href}>
+                    <a href={s.href}>{s.label}</a>
                   </li>
                 ))}
                 <li>
-                  <a href="#faq">Questions</a>
+                  <a href="/questions">Questions</a>
+                </li>
+                <li>
+                  <a href="/contact">Contact</a>
                 </li>
               </ul>
             </nav>
             <div>
               <h2>Sessions</h2>
               <ul>
-                {SESSION_TYPES.map((s) => (
-                  <li key={s}>
-                    <a href="#services">{s}</a>
+                {Object.values(SERVICES).map((s) => (
+                  <li key={s.id}>
+                    <a href={`/photography/${s.id}`}>{s.title}</a>
                   </li>
                 ))}
               </ul>
@@ -92,7 +96,7 @@ export function Footer() {
               ))}
               {/* Demo only: remove before launch, /admin has no login. */}
               <li>
-                <a href="#/admin">Admin</a>
+                <a href="/#/admin">Admin</a>
               </li>
             </ul>
           </div>

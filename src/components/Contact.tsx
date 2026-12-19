@@ -1,12 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { SERVICES } from "../data/services";
 import { SESSION_TYPES, SITE, type SessionType } from "../data/site";
-
-interface Props {
-  session: SessionType;
-  onSession: (s: SessionType) => void;
-  /** Bumps when "Ask about a session" is used, so the form can take focus. */
-  focusSignal: number;
-}
 
 type Status = "idle" | "sending" | "sent" | "mailto" | "error";
 interface Errors {
@@ -21,7 +15,9 @@ const PHONE_RE = /^[+()\-.\s\d]{7,20}$/;
 /** Optional. Set VITE_FORM_ENDPOINT to a Formspree-style URL to post inquiries directly. */
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT as string | undefined;
 
-export function Contact({ session, onSession, focusSignal }: Props) {
+/** `asked` is the session id from /contact?session=weddings, which preselects the type of session. */
+export function Contact({ asked }: { asked: string | null }) {
+  const [session, setSession] = useState<SessionType>(SERVICES[asked ?? ""]?.title ?? SESSION_TYPES[0]);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Errors>({});
   const [name, setName] = useState("");
@@ -30,17 +26,6 @@ export function Contact({ session, onSession, focusSignal }: Props) {
   const [details, setDetails] = useState("");
   const [trap, setTrap] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
-  const first = useRef(true);
-
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    // Wait for the smooth scroll to start, then move focus into the form.
-    const t = window.setTimeout(() => nameRef.current?.focus({ preventScroll: true }), 500);
-    return () => window.clearTimeout(t);
-  }, [focusSignal]);
 
   const validate = (): Errors => {
     const e: Errors = {};
@@ -106,14 +91,13 @@ export function Contact({ session, onSession, focusSignal }: Props) {
     <section id="contact" className="contact" aria-labelledby="contact-title">
       <div className="wrap contact__grid">
         <div className="contact__left">
-          <p className="eyebrow section-kicker">Inquiries</p>
-          <h2 id="contact-title" className="h-l">
+          <h1 id="contact-title" className="h-l">
             Let's Create
             <br />
             Something
             <br />
             Timeless.
-          </h2>
+          </h1>
           <p className="body-l contact__intro">
             Tell me about the moment you want to preserve. I’ll help shape a session that feels natural, thoughtful, and true to
             you.
@@ -151,10 +135,9 @@ export function Contact({ session, onSession, focusSignal }: Props) {
 
         <form id="contact-form" className="form" onSubmit={onSubmit} noValidate aria-labelledby="form-title">
           <div className="form__head">
-            <p className="eyebrow">Book a Session</p>
-            <h3 id="form-title" className="title-m">
+            <h2 id="form-title" className="title-m">
               Tell me about the day.
-            </h3>
+            </h2>
             <p className="caption">I reply personally by email or phone.</p>
           </div>
 
@@ -229,7 +212,7 @@ export function Contact({ session, onSession, focusSignal }: Props) {
 
           <div className="field">
             <label htmlFor="f-session">Type of session</label>
-            <select id="f-session" name="session" value={session} onChange={(e) => onSession(e.target.value as SessionType)}>
+            <select id="f-session" name="session" value={session} onChange={(e) => setSession(e.target.value as SessionType)}>
               {SESSION_TYPES.map((s) => (
                 <option key={s}>{s}</option>
               ))}

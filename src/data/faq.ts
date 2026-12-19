@@ -18,7 +18,7 @@ export const FAQ: FaqGroup[] = [
       {
         question: "How do I book?",
         answer: "Send the inquiry form with the type of session, the date and the place. I reply personally by email or phone.",
-        link: { label: "Go to the form", href: "#contact-form" },
+        link: { label: "Go to the form", href: "/contact" },
       },
       {
         question: "What should I put in my inquiry?",
@@ -42,7 +42,7 @@ export const FAQ: FaqGroup[] = [
       {
         question: "Do you cover every part of an Indian or Punjabi wedding?",
         answer: "Yes, from the Mehndi and the Sangeet through to the ceremony itself. Tell me which events you would like photographed.",
-        link: { label: "See the services", href: "#services" },
+        link: { label: "See wedding sessions", href: "/photography/weddings" },
       },
       {
         question: "Do you photograph newborns and baby showers?",
@@ -56,7 +56,7 @@ export const FAQ: FaqGroup[] = [
       {
         question: "Can I see your work first?",
         answer: "Yes. The portfolio can be filtered by wildlife, macro, weddings, events and landscape.",
-        link: { label: "View the portfolio", href: "#portfolio" },
+        link: { label: "View the portfolio", href: "/portfolio" },
       },
     ],
   },
