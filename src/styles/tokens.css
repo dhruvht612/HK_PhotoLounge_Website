@@ -1,0 +1,33 @@
+:root {
+  --bg: #000000;
+  --bg-2: #0a0a0a;
+  --surface: #141413;
+  --text: #f5f2ec;
+  --text-2: #a7a39c;
+  /* #77736D from the brief is 4.46:1 on black, so it is for large text only. */
+  --muted: #77736d;
+  /* Use this for small muted text: 5.8:1 on black. */
+  --muted-aa: #8a867f;
+  --accent: #b8a58a;
+  --error: #e6a38c;
+  --border: rgba(245, 242, 236, 0.14);
+  --border-strong: rgba(245, 242, 236, 0.4);
+
+  --serif: "Libre Caslon Display", "Times New Roman", Times, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --edge: clamp(20px, 3.34vw, 48px);
+  --gutter: clamp(20px, 4.45vw, 64px);
+  --max: 1440px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.16, 1.35, 0.3, 1);
+
+  --header-h: 88px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --header-h: 76px;
+  }
+}
