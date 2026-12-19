@@ -17,12 +17,15 @@ export function Portfolio({ filter, onFilter }: Props) {
     <section id="portfolio" className="portfolio" aria-labelledby="portfolio-title">
       <div className="wrap">
         <header className="portfolio__head">
-          <h2 id="portfolio-title" className="h-xl">
-            Portfolio
-          </h2>
+          <div>
+            <p className="eyebrow section-kicker">Selected Work</p>
+            <h2 id="portfolio-title" className="h-xl">
+              Portfolio
+            </h2>
+          </div>
           <p className="body-l" aria-live="polite">
             {n} {n === 1 ? "photograph" : "photographs"}
-            {filter === "All" ? ", from wildlife to weddings." : `, ${filter.toLowerCase()}.`}
+            {filter === "All" ? " spanning wildlife, weddings, and intimate detail." : ` in ${filter.toLowerCase()}.`}
           </p>
         </header>
 

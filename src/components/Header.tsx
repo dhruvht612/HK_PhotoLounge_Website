@@ -12,7 +12,8 @@ export function Header({ active, menuOpen, onMenu }: Props) {
   return (
     <header className={`header ${scrolled ? "is-scrolled" : ""}`}>
       <a className="header__brand" href="#home" aria-label="HK Photo Lounge, home">
-        HK Photo Lounge
+        <span className="header__name">HK Photo Lounge</span>
+        <span className="header__descriptor">Photography by Harikishan Thakar</span>
       </a>
       <nav className="header__nav" aria-label="Primary">
         {SECTIONS.map((s) => (
@@ -34,11 +35,12 @@ export function Header({ active, menuOpen, onMenu }: Props) {
         className="header__menu"
         aria-expanded={menuOpen}
         aria-controls="mobile-menu"
+        aria-label={menuOpen ? "Close menu" : "Open menu"}
         onClick={onMenu}
       >
         <span className="header__menu-label">Menu</span>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M2 6h16M2 14h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M2 6h16M2 14h16" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
       </button>
     </header>

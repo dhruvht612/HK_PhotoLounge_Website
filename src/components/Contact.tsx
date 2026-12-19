@@ -106,6 +106,7 @@ export function Contact({ session, onSession, focusSignal }: Props) {
     <section id="contact" className="contact" aria-labelledby="contact-title">
       <div className="wrap contact__grid">
         <div className="contact__left">
+          <p className="eyebrow section-kicker">Inquiries</p>
           <h2 id="contact-title" className="h-l">
             Let's Create
             <br />
@@ -113,6 +114,10 @@ export function Contact({ session, onSession, focusSignal }: Props) {
             <br />
             Timeless.
           </h2>
+          <p className="body-l contact__intro">
+            Tell me about the moment you want to preserve. I’ll help shape a session that feels natural, thoughtful, and true to
+            you.
+          </p>
           <dl className="contact__list">
             <div>
               <dt>Phone</dt>
@@ -145,9 +150,13 @@ export function Contact({ session, onSession, focusSignal }: Props) {
         </div>
 
         <form id="contact-form" className="form" onSubmit={onSubmit} noValidate aria-labelledby="form-title">
-          <h3 id="form-title" className="title-m">
-            Tell me about the day.
-          </h3>
+          <div className="form__head">
+            <p className="eyebrow">Book a Session</p>
+            <h3 id="form-title" className="title-m">
+              Tell me about the day.
+            </h3>
+            <p className="caption">I reply personally by email or phone.</p>
+          </div>
 
           <div className="field">
             <label htmlFor="f-name">Name</label>
