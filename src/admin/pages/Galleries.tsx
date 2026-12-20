@@ -4,7 +4,7 @@ import { I } from '../icons';
 import { fmtBytes, fmtDate, id as newId, plural, thumb, todayISO } from '../lib/format';
 import { go, href } from '../lib/router';
 import { useAdmin, withoutGallery } from '../store';
-import { Badge, Button, Empty, Img, matches, Menu, Modal, PageHead, Pager, SearchInput, Section, Select, Stat, statusTabs, Tabs, usePage } from '../ui';
+import { Badge, Button, Empty, Img, matches, Menu, Meter, Modal, PageHead, Pager, SearchInput, Section, Select, Stat, statusTabs, Tabs, usePage } from '../ui';
 
 const STATUSES = ['Published', 'Draft', 'Private', 'Expired'] as const;
 const SORTS = {
@@ -58,13 +58,21 @@ export function Galleries() {
     .filter((g) => (status === 'All' || g.status === status) && (category === 'All categories' || g.category === category) && matches(q, g.title, nameOf(g.clientId), g.description))
     .sort(SORTS[sort].by);
   const paged = usePage(rows, 9, status + category + sort + q);
+  const sum = (of: (g: Gallery) => number) => db.galleries.reduce((n, g) => n + of(g), 0);
+  const top = [...db.galleries].sort(SORTS.views.by)[0];
   const categories = ['All categories', ...new Set(db.galleries.map((g) => g.category))];
 
   return (
     <>
-      <PageHead title="Galleries" lede={`${plural(db.galleries.reduce((n, g) => n + g.photos.length, 0), 'photo')} across ${plural(db.galleries.length, 'gallery', 'galleries')}`}>
+      <PageHead title="Galleries" lede="Finished sets, ready to share with clients.">
         <Button kind="solid" icon="plus" onClick={() => openForm({ type: 'gallery' })}>New gallery</Button>
       </PageHead>
+      <div className="adm-stats">
+        <Stat icon="gallery" label="Galleries" value={db.galleries.length} note={`${db.galleries.filter((g) => g.status === 'Published').length} published`} />
+        <Stat icon="camera" label="Photos" value={sum((g) => g.photos.length)} note={fmtBytes(sum((g) => g.photos.reduce((n, p) => n + p.size, 0)))} />
+        <Stat icon="eye" label="Views" value={sum((g) => g.views).toLocaleString('en-CA')} note={top ? `most on ${top.title}` : undefined} />
+        <Stat icon="download" label="Downloads" value={sum((g) => g.downloads)} note="by clients" />
+      </div>
       <div className="adm-tools">
         <Tabs label="Filter by status" value={status} onChange={setStatus} options={statusTabs(db.galleries, STATUSES)} />
         <div className="adm-tools__right">
@@ -86,6 +94,7 @@ export function Galleries() {
                 <div className="adm-galleries__foot">
                   <Badge status={g.status} />
                   <span>{plural(g.photos.length, 'photo')}, {fmtDate(g.shootDate)}</span>
+                  <span className="adm-eye"><I.eye size={14} />{g.views.toLocaleString('en-CA')}<span className="sr-only"> views</span></span>
                   <Menu label={`Actions for ${g.title}`} items={[
                     { label: 'Open', icon: 'eye', href: href(`galleries/${g.id}`) },
                     { label: 'Edit details', icon: 'edit', onSelect: () => openForm({ type: 'gallery', item: g }) },
@@ -161,14 +170,14 @@ export function GalleryDetail({ id }: { id: string }) {
       </PageHead>
 
       <div className="adm-stats">
-        <Stat label="Photos" value={g.photos.length} note={fmtBytes(g.photos.reduce((n, p) => n + p.size, 0))} />
-        <Stat label="Client picks" value={selected.length} note={g.selectionLimit ? `of ${g.selectionLimit} allowed` : 'No limit'} />
-        <Stat label="Views" value={g.views.toLocaleString('en-CA')} />
-        <Stat label="Downloads" value={g.downloads} />
+        <Stat icon="camera" label="Photos" value={g.photos.length} note={fmtBytes(g.photos.reduce((n, p) => n + p.size, 0))} />
+        <Stat icon="selections" label="Client picks" value={selected.length} note={g.selectionLimit ? `of ${g.selectionLimit} allowed` : 'No limit'} />
+        <Stat icon="eye" label="Views" value={g.views.toLocaleString('en-CA')} note="since it was shared" />
+        <Stat icon="download" label="Downloads" value={g.downloads} note={g.downloadPermission === 'None' ? 'downloads are off' : g.downloadPermission.toLowerCase()} />
       </div>
 
       <div className="adm-split is-aside">
-        <div>
+        <div className="adm-card">
           <div className="adm-tools">
             <Tabs<PhotoFilter> label="Filter photos" value={filter} onChange={(v) => { setFilter(v); setPicked([]); }} options={[{ value: 'All', count: g.photos.length }, { value: 'Favourites', count: favourites.length }, { value: 'Selected', label: 'Client picks', count: selected.length }]} />
             <Select label="Sort photos" value={sort} options={[{ value: 'added', label: 'Order added' }, { value: 'name', label: 'File name' }, { value: 'size', label: 'Largest first' }]} onChange={setSort} />
@@ -202,6 +211,7 @@ export function GalleryDetail({ id }: { id: string }) {
         </div>
 
         <Section title="Details" action={<Button kind="text" icon="edit" onClick={() => openForm({ type: 'gallery', item: g })}>Edit</Button>}>
+          {g.selectionLimit > 0 && <div className="adm-picks"><p className="adm-meter__ends"><strong>{selected.length} picked</strong><span>{g.selectionLimit} allowed</span></p><Meter value={selected.length} max={g.selectionLimit} /></div>}
           <dl className="adm-facts">
             <div><dt>Status</dt><dd><Badge status={g.status} /></dd></div>
             <div><dt>Client</dt><dd>{client ? <a href={href(`clients/${client.id}`)}>{client.name}</a> : 'None'}</dd></div>

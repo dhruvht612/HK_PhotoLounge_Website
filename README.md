@@ -7,10 +7,11 @@ React 18, TypeScript, Vite, and Framer Motion for the hero entrance, menu and vi
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-checks, then writes dist/
+npm test           # after a build: checks the helpers and the built pages
 npm run preview
 ```
 
-Node 20 or newer.
+Node 22.18 or newer.
 
 ## Replace the stock photographs
 
@@ -80,6 +81,10 @@ viewer, keyboard control of the viewer (arrows, Escape), labelled form fields wi
 
 ## Deploy
 
-`npm run build`, then upload `dist/` to any static host (Vercel, Netlify, Cloudflare Pages, S3).
+Vercel publishes `main` and gives each pull request a preview link. GitHub Actions
+(`.github/workflows/ci.yml`) builds and tests the same changes. To stop a failing change from being
+merged, make the `check` job required for `main` in the repository's branch settings.
+
+To host it somewhere else: `npm run build`, then upload `dist/` to any static host (Vercel, Netlify, Cloudflare Pages, S3).
 The build writes an HTML file for every page plus `404.html`, so no rewrite rules are needed.
 It expects to be at the root of a domain.

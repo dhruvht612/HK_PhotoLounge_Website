@@ -4,7 +4,7 @@ import { I } from '../icons';
 import { fmtDate, plural, thumb, todayISO } from '../lib/format';
 import { go, href } from '../lib/router';
 import { useAdmin } from '../store';
-import { Badge, Button, DataTable, Empty, Field, Img, matches, Modal, PageHead, SearchInput, statusTabs, Tabs } from '../ui';
+import { Badge, Button, DataTable, Empty, Field, Img, matches, Meter, Modal, PageHead, SearchInput, Stat, statusTabs, Tabs } from '../ui';
 
 const STATUSES = ['Submitted', 'Awaiting Selection', 'Changes Requested', 'Approved', 'Delivered'] as const;
 
@@ -16,34 +16,43 @@ export function Selections({ openId }: { openId?: string }) {
   const nameOf = (s: PhotoSelection) => db.clients.find((c) => c.id === s.clientId)?.name ?? '';
   const picks = (s: PhotoSelection) => galleryOf(s)?.photos.filter((p) => p.selected).length ?? 0;
   const rows = db.selections.filter((s) => (status === 'All' || s.status === status) && matches(q, nameOf(s), galleryOf(s)?.title ?? ''));
+  const count = (s: SelectionStatus) => db.selections.filter((x) => x.status === s).length;
   const open = db.selections.find((s) => s.id === openId);
   const gallery = open && galleryOf(open);
 
   return (
     <>
       <PageHead title="Photo selections" lede="What clients have picked, and where each set is in editing." />
-      <div className="adm-tools">
-        <Tabs label="Filter by status" value={status} onChange={setStatus} options={statusTabs(db.selections, STATUSES)} />
-        <SearchInput label="Search selections" value={q} onChange={setQ} />
+      <div className="adm-stats">
+        <Stat icon="eye" label="To review" value={count('Submitted')} note="submitted by clients" />
+        <Stat icon="clock" label="Waiting on clients" value={count('Awaiting Selection') + count('Changes Requested')} note={`${count('Changes Requested')} asked to change`} />
+        <Stat icon="edit" label="In editing" value={count('Approved')} note="approved, not sent yet" />
+        <Stat icon="check" label="Delivered" value={count('Delivered')} note="finished" />
       </div>
-      <DataTable
-        caption="Photo selections"
-        rows={rows}
-        resetKey={status + q}
-        initialSort={['Submitted', -1]}
-        empty={<Empty icon="selections" title="No selections here" action={status !== 'All' || q ? <Button onClick={() => { setStatus('All'); setQ(''); }}>Clear filters</Button> : undefined}>Request one from a gallery’s More actions menu.</Empty>}
-        columns={[
-          {
-            label: 'Gallery', sort: (s) => galleryOf(s)?.title ?? '', render: (s) => (
-              <a className="adm-cell" href={href(`selections/${s.id}`)}><Img src={thumb(galleryOf(s)?.cover ?? '', 120, 90)} alt="" /><span><strong>{galleryOf(s)?.title}</strong><small>{nameOf(s)}</small></span></a>
-            ),
-          },
-          { label: 'Picked', align: 'right', sort: picks, render: (s) => { const limit = galleryOf(s)?.selectionLimit; return limit ? `${picks(s)} of ${limit}` : picks(s); } },
-          { label: 'Submitted', sort: (s) => s.submittedDate ?? '', render: (s) => (s.submittedDate ? fmtDate(s.submittedDate) : 'Not yet') },
-          { label: 'Status', sort: (s) => STATUSES.indexOf(s.status), render: (s) => <Badge status={s.status} /> },
-          { label: 'Open', hideLabel: true, align: 'right', render: (s) => <a className="adm-more" href={href(`selections/${s.id}`)} aria-label={`Review ${galleryOf(s)?.title}`}>{s.status === 'Submitted' ? 'Review' : 'Open'}</a> },
-        ]}
-      />
+      <div className="adm-card">
+        <div className="adm-tools">
+          <Tabs label="Filter by status" value={status} onChange={setStatus} options={statusTabs(db.selections, STATUSES)} />
+          <SearchInput label="Search selections" value={q} onChange={setQ} />
+        </div>
+        <DataTable
+          caption="Photo selections"
+          rows={rows}
+          resetKey={status + q}
+          initialSort={['Submitted', -1]}
+          empty={<Empty icon="selections" title="No selections here" action={status !== 'All' || q ? <Button onClick={() => { setStatus('All'); setQ(''); }}>Clear filters</Button> : undefined}>Request one from a gallery’s More actions menu.</Empty>}
+          columns={[
+            {
+              label: 'Gallery', sort: (s) => galleryOf(s)?.title ?? '', render: (s) => (
+                <a className="adm-cell" href={href(`selections/${s.id}`)}><Img src={thumb(galleryOf(s)?.cover ?? '', 120, 90)} alt="" /><span><strong>{galleryOf(s)?.title}</strong><small>{nameOf(s)}</small></span></a>
+              ),
+            },
+            { label: 'Picked', align: 'right', sort: picks, render: (s) => { const limit = galleryOf(s)?.selectionLimit; return limit ? <span className="adm-share">{picks(s)} of {limit}<Meter value={picks(s)} max={limit} /></span> : picks(s); } },
+            { label: 'Submitted', sort: (s) => s.submittedDate ?? '', render: (s) => (s.submittedDate ? fmtDate(s.submittedDate) : 'Not yet') },
+            { label: 'Status', sort: (s) => STATUSES.indexOf(s.status), render: (s) => <Badge status={s.status} /> },
+            { label: 'Open', hideLabel: true, align: 'right', render: (s) => <a className="adm-btn adm-btn--soft" href={href(`selections/${s.id}`)} aria-label={`Review ${galleryOf(s)?.title}`}>{s.status === 'Submitted' ? 'Review' : 'Open'}</a> },
+          ]}
+        />
+      </div>
       {open && gallery && <Review key={open.id} selection={open} gallery={gallery} client={nameOf(open)} />}
     </>
   );

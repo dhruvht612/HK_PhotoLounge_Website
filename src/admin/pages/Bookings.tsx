@@ -4,7 +4,7 @@ import { I } from '../icons';
 import { addDays, fmtDate, fmtDateLong, fmtMoney, plural, to24, todayISO } from '../lib/format';
 import { go, href } from '../lib/router';
 import { useAdmin } from '../store';
-import { Badge, Button, DataTable, Empty, matches, Menu, Modal, PageHead, SearchInput, Select, StatusSelect, statusTabs, Tabs } from '../ui';
+import { Badge, Button, DataTable, Empty, matches, Menu, Modal, PageHead, SearchInput, Select, Stat, StatusSelect, statusTabs, Tabs } from '../ui';
 
 const STATUSES = ['Confirmed', 'Pending', 'Completed', 'Cancelled'] as const;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -32,12 +32,22 @@ export function Bookings({ openId }: { openId?: string }) {
   const { db, openForm } = useAdmin();
   const [view, setView] = useState<'Calendar' | 'List'>('Calendar');
   const open = db.bookings.find((b) => b.id === openId);
+  const ahead = db.bookings.filter((b) => b.date >= todayISO() && (b.status === 'Confirmed' || b.status === 'Pending')).sort((a, b) => a.date.localeCompare(b.date));
+  const pending = ahead.filter((b) => b.status === 'Pending');
+  const worth = ahead.reduce((n, b) => n + b.price, 0);
+  const deposits = ahead.reduce((n, b) => n + b.deposit, 0);
   return (
     <>
-      <PageHead title="Bookings" lede={`${plural(db.bookings.filter((b) => b.date >= todayISO() && b.status !== 'Cancelled').length, 'shoot')} ahead`}>
+      <PageHead title="Bookings" lede="Every shoot on the calendar, past and ahead.">
         <Tabs label="View" value={view} onChange={setView} options={[{ value: 'Calendar' }, { value: 'List' }]} />
         <Button kind="solid" icon="plus" onClick={() => openForm({ type: 'booking' })}>Add booking</Button>
       </PageHead>
+      <div className="adm-stats">
+        <Stat icon="camera" label="Shoots ahead" value={ahead.length} note={ahead[0] ? `next on ${fmtDate(ahead[0].date)}` : 'nothing booked'} />
+        <Stat icon="clock" label="To confirm" value={pending.length} note={pending[0] ? `first is ${fmtDate(pending[0].date)}` : 'all confirmed'} />
+        <Stat icon="dollar" label="Booked ahead" value={fmtMoney(worth)} note={`${fmtMoney(deposits)} in deposits`} />
+        <Stat icon="orders" label="Still to collect" value={fmtMoney(worth - deposits)} note="after deposits" />
+      </div>
       {view === 'Calendar' ? <Calendar /> : <BookingList />}
       {open && <BookingDetail booking={open} />}
     </>
@@ -63,7 +73,7 @@ function Calendar() {
 
   return (
     <div className="adm-split is-calendar">
-      <div>
+      <div className="adm-card">
         <div className="adm-cal__bar">
           <h2 className="adm-h2" aria-live="polite">{title}</h2>
           <span>
@@ -100,8 +110,9 @@ function Calendar() {
             ))}
           </tbody>
         </table>
+        <p className="adm-cal__key">{STATUSES.map((s) => <span key={s}><i className={`adm-cal__item is-${s.toLowerCase()}`} />{s}</span>)}</p>
       </div>
-      <section className="adm-day" aria-label="Schedule for the chosen day">
+      <section className="adm-card adm-day" aria-label="Schedule for the chosen day">
         <h2 className="title-s">{fmtDateLong(day)}</h2>
         {agenda.length ? (
           <ul className="adm-list">
@@ -127,7 +138,7 @@ function BookingList() {
     (b) => (status === 'All' || b.status === status) && (when === 'all' || (when === 'upcoming') === b.date >= today) && matches(q, b.clientName, b.service, b.location),
   );
   return (
-    <>
+    <div className="adm-card">
       <div className="adm-tools">
         <Tabs label="Filter by status" value={status} onChange={setStatus} options={statusTabs(db.bookings, STATUSES)} />
         <div className="adm-tools__right">
@@ -158,7 +169,7 @@ function BookingList() {
           },
         ]}
       />
-    </>
+    </div>
   );
 }
 

@@ -1,13 +1,13 @@
 import type { Settings } from '../data/types';
-import { go } from '../lib/router';
+import { href } from '../lib/router';
 import { seed, useAdmin } from '../store';
-import { Button, checkEmail, checkPhone, Field, PageHead, Section, Tabs, useForm } from '../ui';
+import { Button, checkEmail, checkPhone, Field, IconTile, PageHead, Section, useForm } from '../ui';
 
 const TABS = [
-  { value: 'studio', label: 'Studio' },
-  { value: 'defaults', label: 'Galleries and billing' },
-  { value: 'notifications', label: 'Notifications' },
-  { value: 'data', label: 'Demo data' },
+  { value: 'studio', label: 'Studio', icon: 'camera', about: 'Your name and contact details.' },
+  { value: 'defaults', label: 'Galleries and billing', icon: 'orders', about: 'Starting values for new work.' },
+  { value: 'notifications', label: 'Notifications', icon: 'bell', about: 'What you want to hear about.' },
+  { value: 'data', label: 'Demo data', icon: 'clock', about: 'Put the sample records back.' },
 ] as const;
 type Tab = (typeof TABS)[number]['value'];
 
@@ -15,13 +15,17 @@ export function SettingsPage({ tab }: { tab?: string }) {
   const current: Tab = TABS.find((t) => t.value === tab)?.value ?? 'studio';
   return (
     <>
-      <PageHead title="Settings" />
-      <Tabs label="Settings section" value={current} onChange={(t) => go(`settings/${t}`)} options={TABS} />
-      <div className="adm-settings">
-        {current === 'studio' && <Studio />}
-        {current === 'defaults' && <Defaults />}
-        {current === 'notifications' && <Notifications />}
-        {current === 'data' && <DemoData />}
+      <PageHead title="Settings" lede="How the studio is set up." />
+      <div className="adm-split is-settings">
+        <nav className="adm-card adm-setnav" aria-label="Settings section">
+          {TABS.map((t) => <a key={t.value} href={href(`settings/${t.value}`)} aria-current={t.value === current ? 'page' : undefined}><IconTile icon={t.icon} /><span><strong>{t.label}</strong><small>{t.about}</small></span></a>)}
+        </nav>
+        <Section title={TABS.find((t) => t.value === current)!.label}>
+          {current === 'studio' && <Studio />}
+          {current === 'defaults' && <Defaults />}
+          {current === 'notifications' && <Notifications />}
+          {current === 'data' && <DemoData />}
+        </Section>
       </div>
     </>
   );
@@ -117,13 +121,11 @@ function Notifications() {
 function DemoData() {
   const { confirm, update, toast } = useAdmin();
   return (
-    <Section title="Start over">
       <div className="adm-stack">
         <p className="adm-hint">Clients, bookings and amounts here are invented, and the photographs are stock stand-ins. Changes live in this browser tab only and reset when you refresh.</p>
         <div>
           <Button kind="danger" onClick={() => confirm({ title: 'Restore the sample data?', body: <p>Everything you added or changed in this session will be lost.</p>, action: 'Restore sample data', onConfirm: () => { update(seed); toast('Sample data restored.'); } })}>Restore sample data</Button>
         </div>
       </div>
-    </Section>
   );
 }

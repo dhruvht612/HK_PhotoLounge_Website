@@ -2,8 +2,9 @@ import { useState } from 'react';
 import type { Inquiry } from '../data/types';
 import { fmtDate, plural, relativeDate } from '../lib/format';
 import { go, href } from '../lib/router';
+import { change, monthlyInquiries } from '../lib/stats';
 import { useAdmin } from '../store';
-import { Badge, Button, Empty, Field, matches, Menu, PageHead, Pager, SearchInput, Select, StatusSelect, statusTabs, Tabs, usePage } from '../ui';
+import { Badge, Button, Delta, Empty, Field, matches, Menu, PageHead, Pager, SearchInput, Select, Stat, StatusSelect, statusTabs, Tabs, usePage } from '../ui';
 
 const STATUSES = ['New', 'Contacted', 'Follow-up', 'Converted', 'Closed'] as const;
 
@@ -17,12 +18,20 @@ export function Inquiries({ openId }: { openId?: string }) {
     .sort((a, b) => (sort === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
   const paged = usePage(rows, 7, status + sort + q);
   const open = db.inquiries.find((x) => x.id === openId);
+  const count = (...s: Inquiry['status'][]) => db.inquiries.filter((x) => s.includes(x.status)).length;
+  const [before, now] = monthlyInquiries(db, 2);
 
   return (
     <>
-      <PageHead title="Inquiries" lede={`${plural(db.inquiries.filter((x) => x.status === 'New').length, 'new inquiry', 'new inquiries')} waiting for a reply`}>
+      <PageHead title="Inquiries" lede="Messages from people asking about a session.">
         <Button kind="solid" icon="plus" onClick={() => openForm({ type: 'inquiry' })}>Log inquiry</Button>
       </PageHead>
+      <div className="adm-stats">
+        <Stat icon="mail" label="Waiting for a reply" value={count('New')} note={count('New') ? 'not answered yet' : 'all answered'} />
+        <Stat icon="inquiries" label="In conversation" value={count('Contacted', 'Follow-up')} note={`${plural(count('Follow-up'), 'follow-up')} due`} />
+        <Stat icon="check" label="Became clients" value={db.inquiries.length ? `${Math.round((count('Converted') / db.inquiries.length) * 100)}%` : 'None'} note={`${count('Converted')} of ${db.inquiries.length}`} />
+        <Stat icon="trendUp" label="This month" value={now.value} note={<Delta pct={change(now.value, before.value)} than={before.value ? before.full! : `None in ${before.full}`} />} />
+      </div>
       <div className="adm-tools">
         <Tabs label="Filter by status" value={status} onChange={setStatus} options={statusTabs(db.inquiries, STATUSES)} />
         <div className="adm-tools__right">
@@ -31,7 +40,7 @@ export function Inquiries({ openId }: { openId?: string }) {
         </div>
       </div>
       <div className={`adm-inbox ${open ? 'has-open' : ''}`}>
-        <div className="adm-inbox__list">
+        <div className="adm-card adm-inbox__list">
           {rows.length ? (
             <>
               <ul>
@@ -50,7 +59,7 @@ export function Inquiries({ openId }: { openId?: string }) {
             </>
           ) : <Empty icon="inquiries" title="No inquiries match" action={<Button onClick={() => { setQ(''); setStatus('All'); }}>Clear filters</Button>} />}
         </div>
-        <div className="adm-inbox__open">
+        <div className="adm-card adm-inbox__open">
           {open ? <Detail key={open.id} inquiry={open} /> : <Empty icon="mail" title={openId ? 'Inquiry not found' : 'Choose an inquiry'}>{openId ? 'It may have been deleted.' : 'The full message and your notes show up here.'}</Empty>}
         </div>
       </div>
