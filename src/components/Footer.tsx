@@ -1,3 +1,4 @@
+import { PORTAL_ON } from "../lib/config";
 import { motion } from "framer-motion";
 import { photoUrl } from "../data/photos";
 import { SERVICES } from "../data/services";
@@ -56,6 +57,11 @@ export function Footer() {
                 <li>
                   <a href="/contact">Contact</a>
                 </li>
+                {PORTAL_ON && (
+                  <li>
+                    <a href="/portal">Client portal</a>
+                  </li>
+                )}
               </ul>
             </nav>
             <div>
@@ -94,7 +100,7 @@ export function Footer() {
                   </a>
                 </li>
               ))}
-              {/* Demo only: remove before launch, /admin has no login. */}
+              {/* The sample-data demo, or the photographer's sign-in once Supabase is connected. */}
               <li>
                 <a href="/#/admin">Admin</a>
               </li>

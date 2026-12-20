@@ -64,6 +64,16 @@ function view(path: string, query: URLSearchParams) {
           <Contact asked={query.get("session")} />
         </Page>
       );
+    case "/portal": // reached only while the portal is not connected, see lib/config.ts
+      return (
+        <Page bg="bg-contact.webp" title="The client portal is not open yet." lede="Until then, write or call and I will help you directly.">
+          <p className="wrap page__way">
+            <a className="btn btn--solid" href="/contact">
+              Get in touch
+            </a>
+          </p>
+        </Page>
+      );
     default:
       return (
         <Page bg="bg-questions.webp" title="This page does not exist." lede="The address may be mistyped, or the page may have moved.">

@@ -8,11 +8,14 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "test": "node src/admin/lib/check.mjs && node scripts/check-dist.mjs"
+    "test": "node src/admin/lib/check.mjs && node scripts/check-dist.mjs",
+    "test:portal": "node supabase/tests/portal.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",
     "@fontsource/libre-caslon-display": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "exifr": "^7.1.3",
     "framer-motion": "^15.0.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { NAV, SITE, isUnder } from "../data/site";
 import { useBodyLock } from "../hooks/useBodyLock";
 import { useReducedMotion } from "../hooks/useMediaQuery";
+import { PORTAL_ON } from "../lib/config";
 
 interface Props {
   open: boolean;
@@ -105,6 +106,11 @@ export function MobileMenu({ open, path, onClose }: Props) {
               <a href={SITE.phoneHref}>{SITE.phone}</a>
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               <span className="caption">{SITE.locationLong}</span>
+              {PORTAL_ON && (
+                <a href="/portal" onClick={onClose}>
+                  Client portal
+                </a>
+              )}
             </div>
             <a className="btn btn--solid" href="/contact" onClick={onClose}>
               Book a session

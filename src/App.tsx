@@ -1,22 +1,27 @@
 import { lazy, Suspense, useEffect } from "react";
-import { followLink, useUrl } from "./lib/router";
+import { PORTAL_ON } from "./lib/config";
+import { followLink, pathOf, useUrl } from "./lib/router";
 import SiteApp from "./SiteApp";
 
-// Loaded only at /#/admin, so visitors to the public site never download it.
-const AdminApp = lazy(() => import("./admin/AdminApp"));
+// Loaded only when opened, so visitors to the public site never download them.
+const DemoAdmin = lazy(() => import("./admin/AdminApp"));
+const Studio = lazy(() => import("./admin/live/Studio"));
+const Portal = lazy(() => import("./portal/PortalApp"));
 
 export default function App() {
-  const { hash } = useUrl();
+  const url = useUrl();
 
   useEffect(() => {
     document.addEventListener("click", followLink);
     return () => document.removeEventListener("click", followLink);
   }, []);
 
-  if (!/^#\/admin(\/|$)/.test(hash)) return <SiteApp />;
+  const admin = /^#\/admin(\/|$)/.test(url.hash);
+  const portal = PORTAL_ON && /^\/portal(\/|$)/.test(pathOf(url));
+  if (!admin && !portal) return <SiteApp />;
   return (
-    <Suspense fallback={<p className="wrap" style={{ paddingTop: 80 }} role="status">Opening the studio…</p>}>
-      <AdminApp />
+    <Suspense fallback={<p className="wrap" style={{ paddingTop: 80 }} role="status">Opening…</p>}>
+      {admin ? PORTAL_ON ? <Studio /> : <DemoAdmin /> : <Portal />}
     </Suspense>
   );
 }
