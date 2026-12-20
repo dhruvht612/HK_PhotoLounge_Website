@@ -95,7 +95,7 @@ export function Content() {
       </PageHead>
       <p className="adm-notice"><I.info size={16} /> Demo editor. It updates the preview here and does not change the live website.</p>
       <div className="adm-split is-editor">
-        <div>
+        <div className="adm-card">
           <Tabs label="Website section" value={tab} onChange={setTab} options={TABS.map((t) => ({ value: t }))} />
           <div className="adm-stack adm-tabpanel">
             {tab === 'Hero' && (
@@ -166,9 +166,9 @@ export function Content() {
             )}
           </div>
         </div>
-        <section className="adm-preview" aria-label="Preview">
+        <section className="adm-card adm-preview" aria-label="Preview">
           <div className="adm-preview__bar">
-            <span className="caption">Preview of {tab.toLowerCase()}</span>
+            <h2 className="adm-h2">Preview</h2>
             <Tabs label="Preview size" value={device} onChange={setDevice} options={[{ value: 'Desktop' }, { value: 'Phone' }]} />
           </div>
           <div className={`adm-preview__frame ${device === 'Phone' ? 'is-phone' : ''}`}><Preview tab={tab} c={c} /></div>

@@ -1,5 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { I, type IconName } from './icons';
+import { fmtDate, todayISO } from './lib/format';
+import { lastMonths, RANGES, type Range } from './lib/stats';
 
 /* ---------- Page furniture ---------- */
 
@@ -51,15 +53,51 @@ export function Empty({ icon = 'image', title, children, action }: { icon?: Icon
   );
 }
 
-export function Stat({ label, value, note, href }: { label: string; value: ReactNode; note?: ReactNode; href?: string }) {
-  const body = (
+/** Figure card. With an href the label is the link and covers the whole card; a chart inside stays usable. */
+export function Stat({ label, value, note, href, icon, children }: { label: string; value: ReactNode; note?: ReactNode; href?: string; icon?: IconName; children?: ReactNode }) {
+  return (
+    <div className="adm-stat">
+      <div className="adm-stat__top">
+        <span className="adm-stat__label">{href ? <a href={href}>{label}</a> : label}</span>
+        {icon && <IconTile icon={icon} />}
+      </div>
+      <p className="adm-stat__figure">
+        <span className="adm-stat__value">{value}</span>
+        {note && <span className="adm-stat__note">{note}</span>}
+      </p>
+      {children && <div className="adm-stat__viz">{children}</div>}
+    </div>
+  );
+}
+
+export function IconTile({ icon }: { icon: IconName }) {
+  const Icon = I[icon];
+  return <span className="adm-tile" aria-hidden="true"><Icon size={16} /></span>;
+}
+
+/** Part of a whole. The numbers beside it say the same thing, so it is hidden from screen readers. */
+export const Meter = ({ value, max }: { value: number; max: number }) => (
+  <span className="adm-meter" aria-hidden="true"><span style={{ width: `${max > 0 ? Math.min(100, (value / max) * 100) : 0}%` }} /></span>
+);
+
+/** Change against the period before. The arrow and the words carry it, not just the colour. */
+export function Delta({ pct, than }: { pct: number | null; than: string }) {
+  if (pct === null) return <>{than}</>;
+  if (pct === 0) return <>Same as {than}</>;
+  return <><b className={`adm-delta ${pct > 0 ? 'is-up' : 'is-down'}`}>{Math.abs(pct)}%</b> {pct > 0 ? 'up' : 'down'} on {than}</>;
+}
+
+/** Dates covered, the period switch joined to them, and the export button. */
+export function PeriodBar({ value, onChange, onExport }: { value: Range; onChange: (r: Range) => void; onExport: () => void }) {
+  return (
     <>
-      <span className="adm-stat__label">{label}</span>
-      <span className="adm-stat__value">{value}</span>
-      {note && <span className="adm-stat__note">{note}</span>}
+      <div className="adm-period">
+        <span><I.bookings size={16} />{fmtDate(`${lastMonths(Number(value))[0]}-01`)} to {fmtDate(todayISO())}</span>
+        <Select label="Period" value={value} onChange={onChange} options={(Object.keys(RANGES) as Range[]).map((r) => ({ value: r, label: RANGES[r] }))} />
+      </div>
+      <Button kind="solid" icon="download" onClick={onExport}>Export</Button>
     </>
   );
-  return href ? <a className="adm-stat" href={href}>{body}</a> : <div className="adm-stat">{body}</div>;
 }
 
 const initials = (name: string) =>

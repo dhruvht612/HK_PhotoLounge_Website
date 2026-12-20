@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { Client } from '../data/types';
-import { fmtDate, fmtMoney, invoiceNo, relativeDate, thumb } from '../lib/format';
+import { fmtDate, fmtMoney, invoiceNo, plural, relativeDate, thumb, todayISO } from '../lib/format';
 import { go, href } from '../lib/router';
 import { useAdmin, withoutClient } from '../store';
-import { Avatar, Badge, Button, DataTable, Empty, Field, Img, matches, Menu, PageHead, SearchInput, Section, Stat, StatusSelect, statusTabs, Tabs, useForm } from '../ui';
+import { Avatar, Badge, Button, DataTable, Empty, Field, Img, matches, Menu, Meter, PageHead, SearchInput, Section, Stat, StatusSelect, statusTabs, Tabs, useForm } from '../ui';
 
 const STATUSES = ['Active', 'Pending', 'Inactive'] as const;
 
@@ -29,39 +29,52 @@ export function Clients() {
   const del = useDeleteClient();
   const rows = db.clients.filter((c) => (status === 'All' || c.status === status) && matches(q, c.name, c.email, c.phone, c.address));
   const billed = (c: Client) => db.invoices.filter((i) => i.clientId === c.id && i.status !== 'Draft').reduce((n, i) => n + i.amount, 0);
+  const most = Math.max(...db.clients.map(billed), 0);
+  const all = db.clients.reduce((n, c) => n + billed(c), 0);
+  const paying = db.clients.filter((c) => billed(c) > 0).length;
+  const year = todayISO().slice(0, 4);
+  const repeat = db.clients.filter((c) => c.bookingIds.length > 1).length;
   return (
     <>
-      <PageHead title="Clients" lede={`${db.clients.length} people and families`}>
+      <PageHead title="Clients" lede="The people and families you photograph.">
         <Button kind="solid" icon="plus" onClick={() => openForm({ type: 'client' })}>Add client</Button>
       </PageHead>
-      <div className="adm-tools">
-        <Tabs label="Filter by status" value={status} onChange={setStatus} options={statusTabs(db.clients, STATUSES)} />
-        <SearchInput label="Search clients" value={q} onChange={setQ} />
+      <div className="adm-stats">
+        <Stat icon="clients" label="Clients" value={db.clients.length} note={`${db.clients.filter((c) => c.status === 'Active').length} active`} />
+        <Stat icon="plus" label={`New in ${year}`} value={db.clients.filter((c) => c.registered.startsWith(year)).length} note="since January" />
+        <Stat icon="heart" label="Came back" value={repeat} note="with more than one booking" />
+        <Stat icon="dollar" label="Average billed" value={fmtMoney(paying ? Math.round(all / paying) : 0)} note={`across ${plural(paying, 'client')}`} />
       </div>
-      <DataTable
-        caption="Clients"
-        rows={rows}
-        resetKey={status + q}
-        initialSort={['Name', 1]}
-        empty={<Empty icon="clients" title="No clients match" action={<Button onClick={() => { setQ(''); setStatus('All'); }}>Clear filters</Button>}>Try another name, email or status.</Empty>}
-        columns={[
-          { label: 'Name', sort: (c) => c.name, render: (c) => <a className="adm-cell" href={href(`clients/${c.id}`)}><Avatar name={c.name} src={c.avatar} /><span><strong>{c.name}</strong><small>{c.email}</small></span></a> },
-          { label: 'Status', sort: (c) => c.status, render: (c) => <StatusSelect label={`Status for ${c.name}`} value={c.status} options={STATUSES} onChange={(s) => { patch('clients', c.id, { status: s }); toast(`${c.name} is now ${s.toLowerCase()}.`); }} /> },
-          { label: 'Galleries', align: 'right', sort: (c) => c.galleryIds.length, render: (c) => c.galleryIds.length },
-          { label: 'Billed', align: 'right', sort: billed, render: (c) => fmtMoney(billed(c)) },
-          { label: 'Last seen', sort: (c) => c.lastLogin, render: (c) => (c.lastLogin ? relativeDate(c.lastLogin) : 'Never') },
-          {
-            label: 'Actions', hideLabel: true, align: 'right', render: (c) => (
-              <Menu label={`Actions for ${c.name}`} items={[
-                { label: 'Open profile', icon: 'eye', href: href(`clients/${c.id}`) },
-                { label: 'Edit', icon: 'edit', onSelect: () => openForm({ type: 'client', item: c }) },
-                { label: 'Email', icon: 'mail', href: `mailto:${c.email}` },
-                { label: 'Delete', icon: 'trash', danger: true, onSelect: () => del(c) },
-              ]} />
-            ),
-          },
-        ]}
-      />
+      <div className="adm-card">
+        <div className="adm-tools">
+          <Tabs label="Filter by status" value={status} onChange={setStatus} options={statusTabs(db.clients, STATUSES)} />
+          <SearchInput label="Search clients" value={q} onChange={setQ} />
+        </div>
+        <DataTable
+          caption="Clients"
+          rows={rows}
+          resetKey={status + q}
+          initialSort={['Name', 1]}
+          empty={<Empty icon="clients" title="No clients match" action={<Button onClick={() => { setQ(''); setStatus('All'); }}>Clear filters</Button>}>Try another name, email or status.</Empty>}
+          columns={[
+            { label: 'Name', sort: (c) => c.name, render: (c) => <a className="adm-cell" href={href(`clients/${c.id}`)}><Avatar name={c.name} src={c.avatar} /><span><strong>{c.name}</strong><small>{c.email}</small></span></a> },
+            { label: 'Status', sort: (c) => c.status, render: (c) => <StatusSelect label={`Status for ${c.name}`} value={c.status} options={STATUSES} onChange={(s) => { patch('clients', c.id, { status: s }); toast(`${c.name} is now ${s.toLowerCase()}.`); }} /> },
+            { label: 'Galleries', align: 'right', sort: (c) => c.galleryIds.length, render: (c) => c.galleryIds.length },
+            { label: 'Billed', align: 'right', sort: billed, render: (c) => <span className="adm-share">{fmtMoney(billed(c))}<Meter value={billed(c)} max={most} /></span> },
+            { label: 'Last seen', sort: (c) => c.lastLogin, render: (c) => (c.lastLogin ? relativeDate(c.lastLogin) : 'Never') },
+            {
+              label: 'Actions', hideLabel: true, align: 'right', render: (c) => (
+                <Menu label={`Actions for ${c.name}`} items={[
+                  { label: 'Open profile', icon: 'eye', href: href(`clients/${c.id}`) },
+                  { label: 'Edit', icon: 'edit', onSelect: () => openForm({ type: 'client', item: c }) },
+                  { label: 'Email', icon: 'mail', href: `mailto:${c.email}` },
+                  { label: 'Delete', icon: 'trash', danger: true, onSelect: () => del(c) },
+                ]} />
+              ),
+            },
+          ]}
+        />
+      </div>
     </>
   );
 }
@@ -92,14 +105,14 @@ export function ClientProfile({ id }: { id: string }) {
       </PageHead>
 
       <div className="adm-stats">
-        <Stat label="Paid" value={fmtMoney(sum(invoices.filter((i) => i.status === 'Paid')))} />
-        <Stat label="Outstanding" value={fmtMoney(sum(invoices.filter((i) => i.status === 'Pending' || i.status === 'Overdue')))} />
-        <Stat label="Bookings" value={bookings.length} />
-        <Stat label="Last seen" value={c.lastLogin ? relativeDate(c.lastLogin) : 'Never'} />
+        <Stat icon="dollar" label="Paid" value={fmtMoney(sum(invoices.filter((i) => i.status === 'Paid')))} note={plural(invoices.filter((i) => i.status === 'Paid').length, 'invoice')} />
+        <Stat icon="orders" label="Outstanding" value={fmtMoney(sum(invoices.filter((i) => i.status === 'Pending' || i.status === 'Overdue')))} note={invoices.some((i) => i.status === 'Overdue') ? 'includes overdue' : 'nothing overdue'} />
+        <Stat icon="bookings" label="Bookings" value={bookings.length} note={`${bookings.filter((b) => b.date >= todayISO() && b.status !== 'Cancelled').length} ahead`} />
+        <Stat icon="clock" label="Last seen" value={c.lastLogin ? relativeDate(c.lastLogin) : 'Never'} />
       </div>
 
       <div className="adm-split is-aside">
-        <div>
+        <div className="adm-card">
           <Tabs label="Client records" value={tab} onChange={setTab} options={[
             { value: 'Galleries', count: galleries.length }, { value: 'Bookings', count: bookings.length }, { value: 'Invoices', count: invoices.length }, { value: 'Notes' },
           ]} />
@@ -143,6 +156,7 @@ export function ClientProfile({ id }: { id: string }) {
           </div>
         </div>
         <Section title="Contact">
+          <p className="adm-who"><Avatar name={c.name} src={c.avatar} /><span><strong>{c.name}</strong><small>{c.status} client</small></span></p>
           <dl className="adm-facts">
             <div><dt>Email</dt><dd><a href={`mailto:${c.email}`}>{c.email}</a></dd></div>
             <div><dt>Phone</dt><dd>{c.phone ? <a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a> : 'Not given'}</dd></div>

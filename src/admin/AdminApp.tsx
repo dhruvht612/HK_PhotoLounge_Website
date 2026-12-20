@@ -17,18 +17,24 @@ import { SettingsPage } from './pages/Settings';
 import { AdminProvider, useAdmin } from './store';
 import { Avatar, Button, matches, Menu, Modal, Popover } from './ui';
 
-const NAV: { page: Route['page']; label: string; icon: IconName; also?: Route['page'] }[] = [
+interface NavItem { page: Route['page']; label: string; icon: IconName; also?: Route['page'] }
+const OVERVIEW: NavItem[] = [
   { page: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { page: 'analytics', label: 'Analytics', icon: 'analytics' },
+];
+const STUDIO: NavItem[] = [
   { page: 'bookings', label: 'Bookings', icon: 'bookings' },
   { page: 'inquiries', label: 'Inquiries', icon: 'inquiries' },
   { page: 'clients', label: 'Clients', icon: 'clients', also: 'client' },
   { page: 'galleries', label: 'Galleries', icon: 'gallery', also: 'gallery' },
   { page: 'selections', label: 'Selections', icon: 'selections' },
   { page: 'orders', label: 'Orders', icon: 'orders', also: 'invoice' },
+];
+const SITE_NAV: NavItem[] = [
   { page: 'content', label: 'Website', icon: 'content' },
-  { page: 'analytics', label: 'Analytics', icon: 'analytics' },
   { page: 'settings', label: 'Settings', icon: 'settings' },
 ];
+const NAV = [...OVERVIEW, ...STUDIO, ...SITE_NAV];
 
 function useRoute(): Route {
   const [hash, setHash] = useState(window.location.hash);
@@ -119,24 +125,35 @@ function SideNav({ route, onGo }: { route: Route; onGo?: () => void }) {
     selections: [db.selections.filter((s) => s.status === 'Submitted').length, 'to review'],
     orders: [db.invoices.filter((i) => i.status === 'Overdue').length, 'overdue'],
   };
+  const link = (n: NavItem) => {
+    const Icon = I[n.icon];
+    const on = route.page === n.page || route.page === n.also;
+    const [count, what] = counts[n.page] ?? [0, ''];
+    return (
+      <a key={n.page} href={href(n.page)} className={on ? 'is-active' : ''} aria-current={on ? 'page' : undefined} onClick={onGo}>
+        <Icon />
+        {n.label}
+        {count > 0 && <span className="adm-side__n">{count}<span className="sr-only"> {what}</span></span>}
+      </a>
+    );
+  };
   return (
     <>
-      <a className="adm-brand" href={href('dashboard')} onClick={onGo}>HK Photo Lounge</a>
+      <a className="adm-brand" href={href('dashboard')} onClick={onGo}><span className="adm-brand__mark"><I.camera size={20} /></span>HK Photo Lounge</a>
       <nav aria-label="Studio">
-        {NAV.map((n) => {
-          const Icon = I[n.icon];
-          const on = route.page === n.page || route.page === n.also;
-          const [count, what] = counts[n.page] ?? [0, ''];
-          return (
-            <a key={n.page} href={href(n.page)} className={on ? 'is-active' : ''} aria-current={on ? 'page' : undefined} onClick={onGo}>
-              <Icon />
-              {n.label}
-              {count > 0 && <span className="adm-side__n">{count}<span className="sr-only"> {what}</span></span>}
-            </a>
-          );
-        })}
+        <p className="adm-side__label">Overview</p>
+        {OVERVIEW.map(link)}
+        <details open>
+          <summary className="adm-side__label">Studio<I.chevronDown size={14} /></summary>
+          {STUDIO.map(link)}
+        </details>
+        <div className="adm-side__end">{SITE_NAV.map(link)}</div>
       </nav>
-      <p className="adm-side__foot">Demo data. Changes reset when you refresh.</p>
+      <div className="adm-side__foot">
+        <Avatar name={db.settings.ownerName} />
+        <p><strong>{db.settings.ownerName}</strong><span className="adm-pill" title="Changes reset when you refresh">Demo, resets on refresh</span></p>
+        <a className="adm-icon" href="/" aria-label="View website" title="View website"><I.external size={16} /></a>
+      </div>
     </>
   );
 }
@@ -187,15 +204,6 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
             </>
           )}
         </Popover>
-        <Menu
-          label={`Account, ${db.settings.ownerName}`}
-          className="adm-account"
-          trigger={<Avatar name={db.settings.ownerName} />}
-          items={[
-            { label: 'Studio settings', icon: 'settings', href: href('settings') },
-            { label: 'View website', icon: 'external', href: '/' },
-          ]}
-        />
       </div>
     </header>
   );
