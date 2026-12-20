@@ -70,4 +70,10 @@ export const PAGES: Page[] = [
     title: "Book a session | HK Photo Lounge",
     description: "Send an inquiry to HK Photo Lounge in Brampton, Ontario. Harikishan replies personally by email or phone.",
   },
+  {
+    // The client portal. Its own app draws everything under this address.
+    path: "/portal",
+    title: "Client portal | HK Photo Lounge",
+    description: "Book sessions, open your private galleries and choose your photos.",
+  },
 ];

@@ -34,3 +34,24 @@ jobs:
         run: npm test
       - name: Audit what visitors download
         run: npm audit --omit=dev --audit-level=high
+
+  portal:
+    name: portal
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Linux may give these ports to any outgoing connection, and then the database cannot start.
+      - name: Keep Supabase's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=55320-55329
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start a local Supabase
+        run: npx --yes supabase@3.7.0 start
+      - name: Test bookings, permissions and downloads
+        run: npm run test:portal

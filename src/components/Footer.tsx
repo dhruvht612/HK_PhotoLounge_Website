@@ -56,6 +56,9 @@ export function Footer() {
                 <li>
                   <a href="/contact">Contact</a>
                 </li>
+                <li>
+                  <a href="/portal">Client portal</a>
+                </li>
               </ul>
             </nav>
             <div>
@@ -94,7 +97,7 @@ export function Footer() {
                   </a>
                 </li>
               ))}
-              {/* Demo only: remove before launch, /admin has no login. */}
+              {/* The sample-data demo, or the photographer's sign-in once Supabase is connected. */}
               <li>
                 <a href="/#/admin">Admin</a>
               </li>

@@ -1,0 +1,16 @@
+/* One conversation, in the portal and in the studio. */
+.thread { display: flex; flex-direction: column; gap: 16px; }
+.thread__list { display: flex; flex-direction: column; gap: 10px; height: min(56vh, 600px); margin: 0; padding: 8px 4px; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.thread__list > li:first-child { margin-top: auto; }
+.thread__list li { display: flex; flex-direction: column; align-items: flex-start; }
+.thread__list li.is-mine { align-items: flex-end; }
+.thread__list li > div { max-width: min(80%, 520px); padding: 10px 14px; background: rgba(241, 238, 230, 0.08); border-radius: 10px; }
+.thread__list .is-mine > div { background: rgba(182, 154, 114, 0.24); }
+.thread__list li > div p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread time { font-size: 13px; color: var(--muted-aa); }
+.thread__day { align-self: center; padding: 10px 0; font-size: 13px; color: var(--muted-aa); }
+.thread__write { display: flex; align-items: flex-end; gap: 12px; }
+.thread__write .field { flex: 1; }
+@media (max-width: 699px) {
+  .thread__list { height: calc(100dvh - 400px); min-height: 200px; }
+}

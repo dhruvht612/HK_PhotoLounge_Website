@@ -29,13 +29,22 @@ Every photograph is currently an Unsplash stand-in. Before launch, save the orig
 | `/portfolio` | All photographs. `?show=weddings` opens it filtered |
 | `/questions` | The FAQ |
 | `/contact` | The form. `?session=weddings` preselects the type of session |
-| `/#/admin` | Demo dashboard, no login |
+| `/portal` | The client portal: bookings, galleries, downloads and messages. Needs Supabase, or runs as a demo |
+| `/#/admin` | The photographer's studio. Without Supabase, a demo with sample data and no login |
 
 The navigation bar holds About, Photography, Portfolio and "Book a session" (`NAV` in `src/data/site.ts`).
 Questions and the session pages are linked from the footer and from the pages themselves.
 
 To add a page, add its title and description to `src/data/pages.ts` and its content to `view()` in `src/SiteApp.tsx`.
 Each page sits over one photograph (`bg` on `Page` in `src/components/Backdrop.tsx`).
+
+## Client portal
+
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to turn on the portal and the live studio.
+Without them the public site works as before.
+`VITE_DEMO_PORTAL=true` opens the portal on sample data instead (`src/portal/demo.ts`): no account, nothing saved or sent.
+A new database call in a portal page needs an answer there too. `supabase/README.md` covers the local setup, going online,
+emails, Google sign-in and how photos are kept private.
 
 ## Contact form
 
@@ -53,6 +62,9 @@ The form validates name, email and phone, includes a hidden spam trap, and then:
 | `src/data/` | All copy and content: photos, services, testimonials, questions, contact details |
 | `src/pages/` | The home page and the session page |
 | `src/lib/router.ts` | Page changes without a reload |
+| `src/portal/` | The client portal |
+| `src/admin/` | The demo dashboard. `live/` is the real studio |
+| `supabase/` | Database, permissions, server functions and their test |
 | `src/components/` | One file per section, plus Header, MobileMenu, Lightbox, Photo |
 | `src/styles/tokens.css` | Colour, type and spacing tokens from the design system |
 

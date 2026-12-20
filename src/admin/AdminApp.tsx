@@ -257,7 +257,7 @@ function GlobalSearch() {
   );
 }
 
-function ConfirmDialog() {
+export function ConfirmDialog() {
   const { confirming, confirm } = useAdmin();
   if (!confirming) return null;
   return (
@@ -271,7 +271,7 @@ function ConfirmDialog() {
   );
 }
 
-function Toasts() {
+export function Toasts() {
   const { toasts, dismiss } = useAdmin();
   const ref = useRef<HTMLDivElement>(null);
   // Re-showing the popover lifts it above any dialog opened since, so errors raised inside a dialog stay visible.
