@@ -1,4 +1,3 @@
-import { PORTAL_ON } from "../lib/config";
 import { motion } from "framer-motion";
 import { photoUrl } from "../data/photos";
 import { SERVICES } from "../data/services";
@@ -57,11 +56,9 @@ export function Footer() {
                 <li>
                   <a href="/contact">Contact</a>
                 </li>
-                {PORTAL_ON && (
-                  <li>
-                    <a href="/portal">Client portal</a>
-                  </li>
-                )}
+                <li>
+                  <a href="/portal">Client portal</a>
+                </li>
               </ul>
             </nav>
             <div>

@@ -37,6 +37,8 @@
 .ptl-status:is(.is-submitted, .is-in_review)::before { border-color: var(--accent); }
 .ptl-status.is-completed::before { background: var(--muted); }
 .ptl-problem { padding: 12px 16px; font-size: 15px; color: #f5c2b5; background: rgba(200, 90, 65, 0.14); border-radius: var(--r); }
+.ptl-demo { padding: 10px clamp(16px, 3vw, 40px); font-size: 14px; color: var(--text-2); background: var(--surface); }
+.ptl-auth .ptl-demo { margin-bottom: 28px; padding: 10px 16px; border-radius: var(--r); }
 .ptl-splash { min-height: 100dvh; }
 .ptl-splash::after, .ptl-wait::after { content: ""; display: block; width: 28px; height: 28px; margin: 0 auto; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ptl-turn 0.9s linear infinite; position: relative; top: 40vh; }
 .ptl-wait { height: 240px; }

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { PORTAL_ON } from "./lib/config";
+import { LIVE, PORTAL_ON } from "./lib/config";
 import { followLink, pathOf, useUrl } from "./lib/router";
 import SiteApp from "./SiteApp";
 
@@ -21,7 +21,7 @@ export default function App() {
   if (!admin && !portal) return <SiteApp />;
   return (
     <Suspense fallback={<p className="wrap" style={{ paddingTop: 80 }} role="status">Opening…</p>}>
-      {admin ? PORTAL_ON ? <Studio /> : <DemoAdmin /> : <Portal />}
+      {admin ? LIVE ? <Studio /> : <DemoAdmin /> : <Portal />}
     </Suspense>
   );
 }

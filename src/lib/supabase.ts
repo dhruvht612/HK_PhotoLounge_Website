@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type DependencyList } from "react";
-import { createClient } from "@supabase/supabase-js";
-import { SUPABASE_KEY, SUPABASE_URL } from "./config";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { demoClient } from "../portal/demo";
+import { DEMO_PORTAL, SUPABASE_KEY, SUPABASE_URL } from "./config";
 import type { Database } from "./database.types";
 
 // Import this only from code that runs when PORTAL_ON is true.
-export const supabase = createClient<Database>(SUPABASE_URL!, SUPABASE_KEY!);
+export const supabase = DEMO_PORTAL ? (demoClient() as unknown as SupabaseClient<Database>) : createClient<Database>(SUPABASE_URL!, SUPABASE_KEY!);
 
 export type Row<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
 
@@ -26,6 +27,7 @@ const SAY: Record<string, string> = {
   empty_message: "Write a message first.",
   not_ready: "These photos are not ready to download yet.",
   zip_too_big: "This gallery is too large for one full-size ZIP. Download an album, single photos or the web-size version.",
+  demo_zip: "The demo has no ZIP files. Download a single photo instead.",
   bad_image: "This picture could not be read. Try a JPEG or PNG.",
   "Invalid login credentials": "That email and password do not match.",
   "Email not confirmed": "Confirm your email first. The link is in the message we sent you.",

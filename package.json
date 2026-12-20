@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "test": "node src/admin/lib/check.mjs && node scripts/check-dist.mjs",
+    "test": "node src/admin/lib/check.mjs && node scripts/check-demo.mjs && node scripts/check-dist.mjs",
     "test:portal": "node supabase/tests/portal.mjs"
   },
   "dependencies": {

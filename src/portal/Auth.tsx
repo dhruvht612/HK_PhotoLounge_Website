@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { checkEmail, checkPhone, Field, useForm } from "../admin/ui";
 import { photoUrl } from "../data/photos";
-import { SUPABASE_KEY, SUPABASE_URL } from "../lib/config";
+import { DEMO_PORTAL, SUPABASE_KEY, SUPABASE_URL } from "../lib/config";
 import { navigate, useUrl } from "../lib/router";
 import { explain, supabase } from "../lib/supabase";
 import { safeNext } from "../lib/useSession";
@@ -21,6 +21,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" | "forgot" | "re
       <div className="ptl-auth__side">
         <a className="ptl-brand" href="/">HK Photo Lounge</a>
         <main id="main" tabIndex={-1}>
+          {DEMO_PORTAL && <p className="ptl-demo">This is a demo, and no emails are sent. <button type="button" className="ptl-link" onClick={() => supabase.auth.signInWithPassword({ email: "", password: "" })}>Open the sample account</button></p>}
           {mode === "login" && <Login />}
           {mode === "register" && <Register />}
           {mode === "forgot" && <Forgot />}
@@ -49,6 +50,7 @@ function Google({ next }: { next: string }) {
   const [on, setOn] = useState(false);
   const { error, send } = useSend();
   useEffect(() => {
+    if (DEMO_PORTAL) return;
     const stop = new AbortController();
     fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY! }, signal: stop.signal })
       .then((r) => r.json()).then((s) => setOn(!!s.external?.google)).catch(() => {});

@@ -9,8 +9,8 @@ import { Empty, Head, I, Show, usePortal } from "../ui";
 import { isExpired } from "./Galleries";
 
 type Version = "web" | "full";
-const save = (url: string) => {
-  const a = Object.assign(document.createElement("a"), { href: url, rel: "noopener" });
+const save = (url: string, name = "") => {
+  const a = Object.assign(document.createElement("a"), { href: url, rel: "noopener", download: name });
   document.body.append(a);
   a.click();
   a.remove();
@@ -36,7 +36,7 @@ export function Downloads() {
   };
   const one = (id: string, version: Version) => run(id + version, async () => {
     const [file] = await ask(supabase.rpc("request_download", { p_photo: id, p_version: version }));
-    save((await ask(supabase.storage.from(file.bucket).createSignedUrl(file.path, 60, { download: file.name }))).signedUrl);
+    save((await ask(supabase.storage.from(file.bucket).createSignedUrl(file.path, 60, { download: file.name }))).signedUrl, file.name);
   });
   const zip = (gallery: string, version: Version, album?: string) => run((album ?? gallery) + version, async () => {
     const ticket = await ask(supabase.rpc("request_zip", { p_gallery: gallery, p_version: version, ...(album && { p_album: album }) }));

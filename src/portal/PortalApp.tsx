@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import "./portal.css";
 import type { IconName } from "../admin/icons";
 import { Avatar } from "../admin/ui";
+import { DEMO_PORTAL } from "../lib/config";
 import { navigate, pathOf, useUrl } from "../lib/router";
 import { ask, explain, sign, supabase, useLoad, type Row } from "../lib/supabase";
 import { ago } from "../lib/studioTime";
@@ -149,6 +150,7 @@ function Shell({ user, path, query }: { user: NonNullable<ReturnType<typeof useS
           </button>
         </aside>
         <div className="ptl-body">
+          {DEMO_PORTAL && <p className="ptl-demo">Demo with sample photos and bookings. Nothing is saved or sent.</p>}
           <header className="ptl-top">
             <a className="ptl-brand" href="/portal">HK Photo Lounge</a>
             <Notes />
