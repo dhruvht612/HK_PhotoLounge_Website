@@ -318,7 +318,11 @@ export function demoClient() {
   const urlOf = (path: string) => uploads.get(path) ?? new URL(photoUrl(path), window.location.href).href;
   const bucket = {
     createSignedUrls: async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: urlOf(path), error: null })), error: null }),
-    createSignedUrl: async (path: string) => ({ data: { signedUrl: urlOf(path) }, error: null }),
+    // A download gets a copy in the browser: the host's own file name would beat the one asked for.
+    createSignedUrl: async (path: string, _: number, o?: { download?: string }) => ({
+      data: { signedUrl: o?.download ? URL.createObjectURL(await (await fetch(urlOf(path))).blob()) : urlOf(path) },
+      error: null,
+    }),
     upload: async (path: string, file: Blob) => { uploads.set(path, URL.createObjectURL(file)); return { data: { path }, error: null }; },
     remove: async () => ({ data: [], error: null }),
   };
