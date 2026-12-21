@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { plural } from "../../admin/lib/format";
 import { Field } from "../../admin/ui";
 import { useUrl } from "../../lib/router";
-import { ask, askAll, explain, supabase, useLoad, type Row } from "../../lib/supabase";
+import { BASE, ask, askAll, explain, supabase, useLoad, type Row } from "../../lib/supabase";
 import { plainDay } from "../../lib/studioTime";
 import { Problem, useSend } from "../Auth";
 import { Comment, PhotoGrid, useFavourites, Viewer, withThumbs, type Picking, type Shot } from "../photos";
@@ -26,7 +26,7 @@ export function Gallery({ id }: { id: string }) {
   return (
     <Show from={load}>
       {(d) => !d.gallery
-        ? <Empty title="This gallery is not available" action={<a className="btn btn--ghost" href="/portal/galleries">My galleries</a>}>It may have been closed, or it belongs to another account.</Empty>
+        ? <Empty title="This gallery is not available" action={<a className="btn btn--ghost" href={`${BASE}/galleries`}>My galleries</a>}>It may have been closed, or it belongs to another account.</Empty>
         : <Open gallery={d.gallery} albums={d.albums} shots={d.shots} selection={d.selection} reload={load.reload} setPicks={(fn) => load.set((x) => ({ ...x, selection: fn(x.selection) }))} />}
     </Show>
   );
@@ -85,22 +85,22 @@ function Open({ gallery: g, albums, shots, selection, reload, setPicks }: {
 
   return (
     <>
-      <Head title={g.title} back={{ href: "/portal/galleries", label: "My galleries" }}
+      <Head title={g.title} back={{ href: `${BASE}/galleries`, label: "My galleries" }}
         lede={[g.services?.title, g.shoot_date && plainDay(g.shoot_date, true), shots.length > 0 && plural(shots.length, "photo")].filter(Boolean).join(", ")}>
-        {shots.some((s) => s.approved_at) && <a className="btn btn--ghost" href={`/portal/downloads?gallery=${g.id}`}>Downloads</a>}
+        {shots.some((s) => s.approved_at) && <a className="btn btn--ghost" href={`${BASE}/downloads?gallery=${g.id}`}>Downloads</a>}
       </Head>
       {g.description && <p className="ptl-lede">{g.description}</p>}
       {over ? (
-        <Empty title="This gallery has closed" action={<a className="btn btn--solid" href="/portal/messages">Send a message</a>}>It was open until {plainDay(g.expires_on!, true)}. Harikishan can open it again for you.</Empty>
+        <Empty title="This gallery has closed" action={<a className="btn btn--solid" href={`${BASE}/messages`}>Send a message</a>}>It was open until {plainDay(g.expires_on!, true)}. Harikishan can open it again for you.</Empty>
       ) : !shots.length ? <Empty title="No photos here yet">They are on their way. We will send you a note when they arrive.</Empty> : (
         <>
           {albums.length > 0 && (
             <nav className="ptl-albums" aria-label="Albums">
-              <a href={`/portal/galleries/${g.id}`} aria-current={!album ? "true" : undefined}><span className="ptl-tile__photo"><img src={(shots.find((s) => s.id === g.cover_photo_id) ?? shots[0]).thumb} alt="" /></span><strong>Everything</strong><small>{plural(shots.length, "photo")}</small></a>
+              <a href={`${BASE}/galleries/${g.id}`} aria-current={!album ? "true" : undefined}><span className="ptl-tile__photo"><img src={(shots.find((s) => s.id === g.cover_photo_id) ?? shots[0]).thumb} alt="" /></span><strong>Everything</strong><small>{plural(shots.length, "photo")}</small></a>
               {albums.map((a) => {
                 const own = shots.filter((s) => s.album_id === a.id);
                 const cover = own.find((s) => s.id === a.cover_photo_id) ?? own[0];
-                return <a key={a.id} href={`/portal/galleries/${g.id}?album=${a.id}`} aria-current={a === album ? "true" : undefined}><span className="ptl-tile__photo">{cover ? <img src={cover.thumb} alt="" /> : <I.image />}</span><strong>{a.title}</strong><small>{plural(own.length, "photo")}</small></a>;
+                return <a key={a.id} href={`${BASE}/galleries/${g.id}?album=${a.id}`} aria-current={a === album ? "true" : undefined}><span className="ptl-tile__photo">{cover ? <img src={cover.thumb} alt="" /> : <I.image />}</span><strong>{a.title}</strong><small>{plural(own.length, "photo")}</small></a>;
               })}
             </nav>
           )}

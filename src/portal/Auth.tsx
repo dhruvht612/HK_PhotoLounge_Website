@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { checkEmail, checkPhone, Field, useForm } from "../admin/ui";
 import { photoUrl } from "../data/photos";
-import { DEMO_PORTAL, SUPABASE_KEY, SUPABASE_URL } from "../lib/config";
+import { SUPABASE_KEY, SUPABASE_URL } from "../lib/config";
 import { navigate, useUrl } from "../lib/router";
-import { explain, supabase } from "../lib/supabase";
+import { BASE, DEMO, explain, supabase } from "../lib/supabase";
 import { safeNext } from "../lib/useSession";
 
 // An expired email link comes back with the reason after the #. Read it once, before anything clears it.
@@ -21,7 +21,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" | "forgot" | "re
       <div className="ptl-auth__side">
         <a className="ptl-brand" href="/">HK Photo Lounge</a>
         <main id="main" tabIndex={-1}>
-          {DEMO_PORTAL && <p className="ptl-demo">This is a demo, and no emails are sent. <button type="button" className="ptl-link" onClick={() => supabase.auth.signInWithPassword({ email: "", password: "" })}>Open the sample account</button></p>}
+          {DEMO && <p className="ptl-demo"><strong>Demo</strong><span>Signing in is simulated and no emails are sent.</span> <button type="button" className="ptl-link" onClick={() => supabase.auth.signInWithPassword({ email: "", password: "" })}>Open the sample account</button></p>}
           {mode === "login" && <Login />}
           {mode === "register" && <Register />}
           {mode === "forgot" && <Forgot />}
@@ -50,7 +50,7 @@ function Google({ next }: { next: string }) {
   const [on, setOn] = useState(false);
   const { error, send } = useSend();
   useEffect(() => {
-    if (DEMO_PORTAL) return;
+    if (DEMO) return;
     const stop = new AbortController();
     fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY! }, signal: stop.signal })
       .then((r) => r.json()).then((s) => setOn(!!s.external?.google)).catch(() => {});
@@ -92,8 +92,8 @@ function Login() {
         <Field label="Password" error={f.errors.password}>{(p) => <input {...p} type="password" autoComplete="current-password" value={f.values.password} onChange={(e) => f.set("password", e.target.value)} />}</Field>
         <button className="btn btn--solid" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
       </form>
-      <p className="ptl-auth__more"><a href="/portal/forgot">Forgot your password?</a></p>
-      <p className="ptl-auth__more">New here? <a href={`/portal/register${query.size ? `?${query}` : ""}`}>Create an account</a></p>
+      <p className="ptl-auth__more"><a href={`${BASE}/forgot`}>Forgot your password?</a></p>
+      <p className="ptl-auth__more">New here? <a href={`${BASE}/register${query.size ? `?${query}` : ""}`}>Create an account</a></p>
     </>
   );
 }
@@ -126,7 +126,7 @@ function Register() {
         <Field label="Password" error={f.errors.password} hint="At least 8 characters.">{(p) => <input {...p} type="password" autoComplete="new-password" value={f.values.password} onChange={(e) => f.set("password", e.target.value)} />}</Field>
         <button className="btn btn--solid" disabled={busy}>{busy ? "Creating…" : "Create account"}</button>
       </form>
-      <p className="ptl-auth__more">Already have an account? <a href={`/portal/login${query.size ? `?${query}` : ""}`}>Sign in</a></p>
+      <p className="ptl-auth__more">Already have an account? <a href={`${BASE}/login${query.size ? `?${query}` : ""}`}>Sign in</a></p>
     </>
   );
 }
@@ -135,7 +135,7 @@ function Forgot() {
   const { busy, error, send } = useSend();
   const [sentTo, setSentTo] = useState("");
   const f = useForm({ email: "" }, (v) => ({ email: checkEmail(v.email) }));
-  const mail = (email: string) => supabase.auth.resetPasswordForEmail(email, { redirectTo: back("/portal/reset") });
+  const mail = (email: string) => supabase.auth.resetPasswordForEmail(email, { redirectTo: back(`${BASE}/reset`) });
   // The same answer either way, so this page cannot be used to find out who has an account.
   if (sentTo) return <Sent title="Check your email" to={sentTo} again={() => mail(sentTo)}>If that address has an account, the link in the message lets you choose a new password.</Sent>;
   return (
@@ -151,7 +151,7 @@ function Forgot() {
         <Field label="Email" error={f.errors.email}>{(p) => <input {...p} type="email" autoComplete="email" value={f.values.email} onChange={(e) => f.set("email", e.target.value)} />}</Field>
         <button className="btn btn--solid" disabled={busy}>{busy ? "Sending…" : "Email me a link"}</button>
       </form>
-      <p className="ptl-auth__more"><a href="/portal/login">Back to sign in</a></p>
+      <p className="ptl-auth__more"><a href={`${BASE}/login`}>Back to sign in</a></p>
     </>
   );
 }
@@ -167,7 +167,7 @@ function Reset() {
       if (weak) throw new Error(`Password too short. ${weak}`);
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
-      navigate("/portal", true);
+      navigate(BASE, true);
     });
   };
   return (
@@ -193,7 +193,7 @@ function Sent({ title, to, again, children }: { title: string; to: string; again
       <p className="ptl-auth__more">
         {done ? "Sent again. It can take a minute to arrive." : <>Nothing there? Check your spam folder, or <button type="button" className="ptl-link" disabled={busy} onClick={() => send(async () => { const { error } = await again(); if (error) throw error; setDone(true); })}>send it again</button>.</>}
       </p>
-      <p className="ptl-auth__more"><a href="/portal/login">Back to sign in</a></p>
+      <p className="ptl-auth__more"><a href={`${BASE}/login`}>Back to sign in</a></p>
     </>
   );
 }

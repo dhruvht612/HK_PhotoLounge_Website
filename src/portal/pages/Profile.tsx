@@ -1,6 +1,6 @@
 import { Avatar, checkPhone, Field, useForm } from "../../admin/ui";
 import { shrink } from "../../lib/images";
-import { ask, explain, supabase } from "../../lib/supabase";
+import { BASE, ask, explain, supabase } from "../../lib/supabase";
 import { checkPassword, Problem, useSend } from "../Auth";
 import { Head, usePortal } from "../ui";
 import { SignOut } from "../PortalApp";
@@ -93,7 +93,7 @@ function Password() {
           <p className="ptl-quiet">You sign in with Google, so there is no password here. You can add one if you want another way in.</p>
           <Problem>{error}</Problem>
           <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => send(async () => {
-            const { error } = await supabase.auth.resetPasswordForEmail(profile.email, { redirectTo: `${window.location.origin}/portal/reset` });
+            const { error } = await supabase.auth.resetPasswordForEmail(profile.email, { redirectTo: `${window.location.origin}${BASE}/reset` });
             if (error) throw error;
             say("Check your email for the link.");
           })}>Email me a link to add one</button>

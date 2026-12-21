@@ -37,8 +37,12 @@
 .ptl-status:is(.is-submitted, .is-in_review)::before { border-color: var(--accent); }
 .ptl-status.is-completed::before { background: var(--muted); }
 .ptl-problem { padding: 12px 16px; font-size: 15px; color: #f5c2b5; background: rgba(200, 90, 65, 0.14); border-radius: var(--r); }
-.ptl-demo { padding: 10px clamp(16px, 3vw, 40px); font-size: 14px; color: var(--text-2); background: var(--surface); }
-.ptl-auth .ptl-demo { margin-bottom: 28px; padding: 10px 16px; border-radius: var(--r); }
+.ptl-demo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 10px clamp(16px, 3vw, 40px); font-size: 14px; color: var(--text-2); background: var(--surface); border-bottom: 1px solid var(--border); }
+.ptl-demo span { flex: 1 1 260px; }
+.ptl-demo a { color: var(--ivory); text-decoration: underline; text-underline-offset: 3px; }
+.ptl-demo strong, .ptl-demo-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.ptl-demo-tag { margin-right: auto; padding: 4px 8px; border: 1px solid currentColor; border-radius: 4px; }
+.ptl-auth .ptl-demo { margin-bottom: 28px; padding: 12px 16px; border: 0; border-radius: var(--r); }
 .ptl-splash { min-height: 100dvh; }
 .ptl-splash::after, .ptl-wait::after { content: ""; display: block; width: 28px; height: 28px; margin: 0 auto; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: ptl-turn 0.9s linear infinite; position: relative; top: 40vh; }
 .ptl-wait { height: 240px; }
@@ -83,6 +87,7 @@
 .ptl-body { display: flex; flex-direction: column; min-width: 0; }
 .ptl-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 64px; padding: 0 clamp(16px, 3vw, 40px); background: rgba(16, 17, 15, 0.92); }
 .ptl-top .ptl-brand { display: none; margin-right: auto; }
+.ptl-top .ptl-brand:has(+ .ptl-demo-tag) { margin-right: 4px; }
 .ptl-body main { flex: 1; width: 100%; max-width: 1360px; padding: 12px clamp(16px, 3vw, 40px) 72px; }
 .ptl-bar { display: none; }
 .ptl .adm-avatar { display: grid; place-items: center; width: 36px; height: 36px; overflow: hidden; flex: none; font-size: 13px; font-weight: 500; color: var(--ivory); background: #2a2a26; border-radius: 50%; }

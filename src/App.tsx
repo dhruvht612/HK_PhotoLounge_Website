@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { LIVE, PORTAL_ON } from "./lib/config";
+import { isDemo, LIVE } from "./lib/config";
 import { followLink, pathOf, useUrl } from "./lib/router";
 import SiteApp from "./SiteApp";
 
@@ -7,6 +7,10 @@ import SiteApp from "./SiteApp";
 const DemoAdmin = lazy(() => import("./admin/AdminApp"));
 const Studio = lazy(() => import("./admin/live/Studio"));
 const Portal = lazy(() => import("./portal/PortalApp"));
+
+// The portal's connection is fixed when its code first loads (lib/supabase.ts), so crossing between
+// the demo and the real portal or studio loads the page again. That also starts the demo afresh.
+let side: "demo" | "live" | undefined;
 
 export default function App() {
   const url = useUrl();
@@ -17,10 +21,17 @@ export default function App() {
   }, []);
 
   const admin = /^#\/admin(\/|$)/.test(url.hash);
-  const portal = PORTAL_ON && /^\/portal(\/|$)/.test(pathOf(url));
+  const demo = isDemo(url);
+  const portal = demo || (LIVE && /^\/portal(\/|$)/.test(pathOf(url)));
   if (!admin && !portal) return <SiteApp />;
+  const want = demo ? "demo" : LIVE ? "live" : undefined; // the sample-data admin needs no connection
+  if (want && side && want !== side) {
+    window.location.reload();
+    return null;
+  }
+  side ??= want;
   return (
-    <Suspense fallback={<p className="wrap" style={{ paddingTop: 80 }} role="status">Opening…</p>}>
+    <Suspense fallback={<div className="app-wait" role="status"><span className="sr-only">Opening</span></div>}>
       {admin ? LIVE ? <Studio /> : <DemoAdmin /> : <Portal />}
     </Suspense>
   );

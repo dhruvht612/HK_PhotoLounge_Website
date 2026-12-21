@@ -111,10 +111,10 @@ export function demoClient() {
   const notify = (kind: string, title: string, body: string, link: string, created_at = now(), read = false) =>
     notifications.push({ id: uid(), user_id: me, kind, title, body, link, created_at, read_at: read ? created_at : null, emailed_at: null });
   const when = (b: Row<"bookings">) => `${services.find((s) => s.id === b.service_id)!.title}, ${longDay(b.starts_at)} at ${timeOf(b.starts_at)}`;
-  notify("downloads", "Photos ready to download", galleries[1].title, `/portal/downloads?gallery=${galleries[1].id}`, at(-40), true);
-  notify("booking", "Booking confirmed", when(next), `/portal/bookings?open=${next.id}`, at(-6), true);
-  notify("gallery", "Your gallery is ready", galleries[0].title, `/portal/galleries/${galleries[0].id}`, at(-3));
-  notify("message", "New message from HK Photo Lounge", talks[0].last_message, `/portal/messages?open=${talks[0].id}`, talks[0].last_message_at);
+  notify("downloads", "Photos ready to download", galleries[1].title, `/demo/downloads?gallery=${galleries[1].id}`, at(-40), true);
+  notify("booking", "Booking confirmed", when(next), `/demo/bookings?open=${next.id}`, at(-6), true);
+  notify("gallery", "Your gallery is ready", galleries[0].title, `/demo/galleries/${galleries[0].id}`, at(-3));
+  notify("message", "New message from HK Photo Lounge", talks[0].last_message, `/demo/messages?open=${talks[0].id}`, talks[0].last_message_at);
 
   const db = {
     user_roles: [{ user_id: me, role: "client" }], profiles: [profile], services, booking_settings: [rules], bookings: [next, wedding, walk, valley],
@@ -239,7 +239,7 @@ export function demoClient() {
     setTimeout(() => {
       say(c, true, REPLY);
       changed("messages");
-      tell("message", "New message from HK Photo Lounge", REPLY, `/portal/messages?open=${c.id}`);
+      tell("message", "New message from HK Photo Lounge", REPLY, `/demo/messages?open=${c.id}`);
     }, 1500);
   };
 
@@ -248,13 +248,13 @@ export function demoClient() {
     book_session: (a) => {
       if (db.bookings.filter((b) => b.status === "confirmed" && Date.parse(b.starts_at) > Date.now()).length >= rules.max_open_bookings) no("too_many_bookings");
       const b = place(a.p_service, a.p_starts_at, { location: a.p_location.trim(), requests: a.p_requests.trim(), contact_phone: a.p_phone.trim(), participants: a.p_participants ?? null });
-      tell("booking", "Booking confirmed", when(b), `/portal/bookings?open=${b.id}`);
+      tell("booking", "Booking confirmed", when(b), `/demo/bookings?open=${b.id}`);
       return b.id;
     },
     cancel_booking: (a) => {
       const b = changeable(a.p_id);
       b.status = "cancelled";
-      tell("booking", "Booking cancelled", when(b), `/portal/bookings?open=${b.id}`);
+      tell("booking", "Booking cancelled", when(b), `/demo/bookings?open=${b.id}`);
     },
     reschedule_booking: (a) => {
       const old = changeable(a.p_id);
@@ -262,7 +262,7 @@ export function demoClient() {
       const b = place(old.service_id, a.p_starts_at, { location, requests, contact_phone, participants, rescheduled_from: old.id }, old.id);
       old.status = "rescheduled";
       for (const r of [...galleries, ...talks]) if (r.booking_id === old.id) r.booking_id = b.id;
-      tell("booking", "Session moved", when(b), `/portal/bookings?open=${b.id}`);
+      tell("booking", "Session moved", when(b), `/demo/bookings?open=${b.id}`);
       return b.id;
     },
     set_selected: (a) => {
@@ -301,7 +301,15 @@ export function demoClient() {
       db.download_logs.push({ id: uid(), client_id: me, gallery_id: p.gallery_id, photo_id: p.id, name: p.file_name, version: a.p_version, photos: 1, created_at: now() });
       return [{ bucket: "previews", path: p.preview_path, name: a.p_version === "full" ? p.file_name : p.file_name.replace(/\.[^.]+$/, "-web.jpg") }];
     },
-    request_zip: () => no("demo_zip"), // packing one needs the download-zip server function
+    request_zip: async (a) => {
+      const g = find(galleries, a.p_gallery);
+      const shots = photos.filter((p) => p.gallery_id === g.id && p.approved_at && (!a.p_album || p.album_id === a.p_album));
+      if (!shots.length) no("not_ready");
+      const name = (p: (typeof photos)[number]) => (a.p_version === "full" ? p.file_name : p.file_name.replace(/\.[^.]+$/, "-web.jpg"));
+      const packed = await zip(shots.map((p) => ({ name: name(p), url: urlOf(p.preview_path) })));
+      db.download_logs.push({ id: uid(), client_id: me, gallery_id: g.id, photo_id: null, name: `${g.title}.zip`, version: a.p_version, photos: shots.length, created_at: now() });
+      return URL.createObjectURL(packed);
+    },
   };
 
   /* ---------- Files and the account ---------- */
@@ -310,7 +318,11 @@ export function demoClient() {
   const urlOf = (path: string) => uploads.get(path) ?? new URL(photoUrl(path), window.location.href).href;
   const bucket = {
     createSignedUrls: async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: urlOf(path), error: null })), error: null }),
-    createSignedUrl: async (path: string) => ({ data: { signedUrl: urlOf(path) }, error: null }),
+    // A download gets a copy in the browser: the host's own file name would beat the one asked for.
+    createSignedUrl: async (path: string, _: number, o?: { download?: string }) => ({
+      data: { signedUrl: o?.download ? URL.createObjectURL(await (await fetch(urlOf(path))).blob()) : urlOf(path) },
+      error: null,
+    }),
     upload: async (path: string, file: Blob) => { uploads.set(path, URL.createObjectURL(file)); return { data: { path }, error: null }; },
     remove: async () => ({ data: [], error: null }),
   };
@@ -326,7 +338,7 @@ export function demoClient() {
   return {
     from,
     rpc: async (name: string, args: Any) => {
-      try { return { data: functions[name](args) ?? null, error: null }; } catch (error) { return { data: null, error }; }
+      try { return { data: (await functions[name](args)) ?? null, error: null }; } catch (error) { return { data: null, error }; }
     },
     storage: { from: () => bucket },
     channel: () => {
@@ -349,4 +361,31 @@ export function demoClient() {
       resend: fine, resetPasswordForEmail: fine, updateUser: fine,
     },
   };
+}
+
+/** A ZIP that keeps the photos as they are: JPEGs gain nothing from compressing. */
+async function zip(files: { name: string; url: string }[]): Promise<Blob> {
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc32 = (b: Uint8Array) => { let c = 0xffffffff; for (const x of b) c = table[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const block = (size: number, fill: (v: DataView) => void) => { const b = new Uint8Array(size); fill(new DataView(b.buffer)); return b; };
+  const body: Uint8Array[] = [], index: Uint8Array[] = [];
+  let at = 0;
+  for (const f of files) {
+    const res = await fetch(f.url);
+    if (!res.ok) throw new Error(`Could not read ${f.name}`);
+    const data = new Uint8Array(await res.arrayBuffer());
+    const name = new TextEncoder().encode(f.name);
+    const crc = crc32(data);
+    // Both headers share these fields: version 2.0, UTF-8 name, stored, 1 January 1980, sizes and name length.
+    const shared = (v: DataView, o: number) => {
+      v.setUint16(o, 20, true); v.setUint16(o + 2, 0x0800, true); v.setUint16(o + 8, 0x21, true);
+      v.setUint32(o + 10, crc, true); v.setUint32(o + 14, data.length, true); v.setUint32(o + 18, data.length, true); v.setUint16(o + 22, name.length, true);
+    };
+    body.push(block(30, (v) => { v.setUint32(0, 0x04034b50, true); shared(v, 4); }), name, data);
+    index.push(block(46, (v) => { v.setUint32(0, 0x02014b50, true); v.setUint16(4, 20, true); shared(v, 6); v.setUint32(42, at, true); }), name);
+    at += 30 + name.length + data.length;
+  }
+  const size = index.reduce((n, b) => n + b.length, 0);
+  const end = block(22, (v) => { v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, size, true); v.setUint32(16, at, true); });
+  return new Blob([...body, ...index, end] as BlobPart[], { type: "application/zip" });
 }

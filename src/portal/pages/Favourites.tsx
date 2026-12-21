@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { askAll, supabase, useLoad } from "../../lib/supabase";
+import { BASE, askAll, supabase, useLoad } from "../../lib/supabase";
 import { PhotoGrid, useFavourites, Viewer, withThumbs, type PhotoRow, type Shot } from "../photos";
 import { Empty, Head, IconButton, Show, usePortal } from "../ui";
 
@@ -26,7 +26,7 @@ export function Favourites() {
                 <PhotoGrid shots={shots} onOpen={(i) => { setHeld(shots); setAt(shots[i].id); }}>
                   {(s) => <IconButton icon="heart" label={`Remove ${s.file_name} from favourites`} on onClick={() => fav.toggle(s.id)} />}
                 </PhotoGrid>
-              ) : <Empty title="No favourites yet" action={<a className="btn btn--solid" href="/portal/galleries">Open my galleries</a>}>Tap the heart on any photo and it will be kept here.</Empty>}
+              ) : <Empty title="No favourites yet" action={<a className="btn btn--solid" href={`${BASE}/galleries`}>Open my galleries</a>}>Tap the heart on any photo and it will be kept here.</Empty>}
               {index >= 0 && <Viewer shots={held} index={index} onIndex={(i) => setAt(held[i].id)} onClose={() => setAt(undefined)} fav={fav} />}
             </>
           );

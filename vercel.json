@@ -1,9 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/portal/:path*", "destination": "/portal/index.html" }],
+  "rewrites": [
+    { "source": "/portal/:path*", "destination": "/portal/index.html" },
+    { "source": "/demo/:path*", "destination": "/demo/index.html" }
+  ],
   "headers": [
     {
-      "source": "/portal/:path*",
+      "source": "/:area(portal|demo)/:path*",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex" },
         { "key": "Referrer-Policy", "value": "same-origin" }

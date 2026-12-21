@@ -59,6 +59,9 @@ export function Footer() {
                 <li>
                   <a href="/portal">Client portal</a>
                 </li>
+                <li>
+                  <a href="/demo">Client portal demo</a>
+                </li>
               </ul>
             </nav>
             <div>

@@ -4,7 +4,5 @@ export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as str
 /** Connected to Supabase: the real portal and the real studio. */
 export const LIVE = !!SUPABASE_URL && !!SUPABASE_KEY;
 
-/** VITE_DEMO_PORTAL=true opens the portal on sample data (portal/demo.ts). A real connection always wins. */
-export const DEMO_PORTAL = !LIVE && import.meta.env.VITE_DEMO_PORTAL === "true";
-
-export const PORTAL_ON = LIVE || DEMO_PORTAL;
+/** /demo is the client portal on sample data kept in the browser (portal/demo.ts). Open to anyone, with or without Supabase. */
+export const isDemo = (at: { pathname: string; hash: string }) => /^\/demo(\/|$)/.test(at.pathname) && !/^#\/admin/.test(at.hash);

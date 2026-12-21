@@ -71,6 +71,9 @@ function view(path: string, query: URLSearchParams) {
             <a className="btn btn--solid" href="/contact">
               Get in touch
             </a>
+            <a className="btn btn--ghost" href="/demo">
+              Try the demo
+            </a>
           </p>
         </Page>
       );
