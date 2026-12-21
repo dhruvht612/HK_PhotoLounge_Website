@@ -2,7 +2,7 @@ import { useState } from "react";
 import { photoUrl } from "../../data/photos";
 import { SERVICES } from "../../data/services";
 import { navigate } from "../../lib/router";
-import { ask, supabase, useLoad, type Row } from "../../lib/supabase";
+import { BASE, ask, supabase, useLoad, type Row } from "../../lib/supabase";
 import { longDay, shortDay, timeOf } from "../../lib/studioTime";
 import { Problem, useSend } from "../Auth";
 import { SlotPicker } from "../SlotPicker";
@@ -17,7 +17,7 @@ export function Bookings({ openId }: { openId: string | null }) {
   const load = useLoad(async () => ({ list: await loadBookings(), rules: await ask(supabase.from("booking_settings").select("change_notice_hours").single()) }), [news]);
   return (
     <>
-      <Head title="My bookings"><a className="btn btn--solid" href="/portal/bookings/new">Book a session</a></Head>
+      <Head title="My bookings"><a className="btn btn--solid" href={`${BASE}/bookings/new`}>Book a session</a></Head>
       <Show from={load}>
         {({ list, rules }) => {
           const ahead = list.filter(isAhead).reverse();
@@ -29,7 +29,7 @@ export function Bookings({ openId }: { openId: string | null }) {
                 <ul className="ptl-sessions">
                   {ahead.map((b) => (
                     <li key={b.id}>
-                      <a href={`/portal/bookings?open=${b.id}`}>
+                      <a href={`${BASE}/bookings?open=${b.id}`}>
                         <img src={photoUrl(SERVICES[b.service_id]?.bg ?? "valley-at-dawn.jpg")} alt="" style={{ objectPosition: SERVICES[b.service_id]?.bgPosition }} />
                         <span><strong>{b.services.title}</strong>{longDay(b.starts_at)}, {timeOf(b.starts_at)}<small>{b.location}</small></span>
                         <Status is={b.status} label={BOOKING_STATUS[b.status]} />
@@ -37,13 +37,13 @@ export function Bookings({ openId }: { openId: string | null }) {
                     </li>
                   ))}
                 </ul>
-              ) : <Empty title={rest.length ? "Nothing booked ahead" : "Nothing booked yet"} action={<a className="btn btn--solid" href="/portal/bookings/new">Choose a session</a>}>Pick a session and a time, and it is confirmed right away.</Empty>}
+              ) : <Empty title={rest.length ? "Nothing booked ahead" : "Nothing booked yet"} action={<a className="btn btn--solid" href={`${BASE}/bookings/new`}>Choose a session</a>}>Pick a session and a time, and it is confirmed right away.</Empty>}
               {rest.length > 0 && (
                 <section className="ptl-section">
                   <h2>History</h2>
                   <ul className="ptl-rows">
                     {rest.map((b) => (
-                      <li key={b.id}><a href={`/portal/bookings?open=${b.id}`}><span><strong>{b.services.title}</strong><small>{shortDay(b.starts_at)}, {timeOf(b.starts_at)}</small></span><Status is={b.status} label={BOOKING_STATUS[b.status]} /></a></li>
+                      <li key={b.id}><a href={`${BASE}/bookings?open=${b.id}`}><span><strong>{b.services.title}</strong><small>{shortDay(b.starts_at)}, {timeOf(b.starts_at)}</small></span><Status is={b.status} label={BOOKING_STATUS[b.status]} /></a></li>
                     ))}
                   </ul>
                 </section>
@@ -62,7 +62,7 @@ function Detail({ b, noticeHours, next, changed }: { b: Booking; noticeHours: nu
   const [mode, setMode] = useState<"see" | "move" | "cancel">("see");
   const [at, setAt] = useState("");
   const { busy, error, send } = useSend();
-  const close = () => navigate("/portal/bookings", true);
+  const close = () => navigate(`${BASE}/bookings`, true);
   const canChange = b.status === "confirmed" && Date.parse(b.starts_at) - Date.now() > noticeHours * 36e5;
   const notice = noticeHours % 24 ? `${noticeHours} hours` : `${noticeHours / 24} ${noticeHours === 24 ? "day" : "days"}`;
   return (
@@ -76,12 +76,12 @@ function Detail({ b, noticeHours, next, changed }: { b: Booking; noticeHours: nu
             {b.participants && <div><dt>People</dt><dd>{b.participants}</dd></div>}
             {b.contact_phone && <div><dt>Phone</dt><dd>{b.contact_phone}</dd></div>}
             {b.requests && <div><dt>Requests</dt><dd>{b.requests}</dd></div>}
-            {next && <div><dt>Moved to</dt><dd><a href={`/portal/bookings?open=${next.id}`}>{longDay(next.starts_at)}</a></dd></div>}
+            {next && <div><dt>Moved to</dt><dd><a href={`${BASE}/bookings?open=${next.id}`}>{longDay(next.starts_at)}</a></dd></div>}
           </dl>
           {b.status === "confirmed" && !canChange && <p className="ptl-quiet">Sessions can be moved or cancelled here until {notice} before they start. Send a message if something comes up.</p>}
           <div className="ptl-row">
             {canChange && <button type="button" className="btn btn--solid" onClick={() => setMode("move")}>Move session</button>}
-            <a className="btn btn--ghost" href={`/portal/messages?booking=${b.id}`}>Ask about it</a>
+            <a className="btn btn--ghost" href={`${BASE}/messages?booking=${b.id}`}>Ask about it</a>
             {canChange && <button type="button" className="ptl-link is-danger" onClick={() => setMode("cancel")}>Cancel session</button>}
           </div>
         </>
@@ -95,7 +95,7 @@ function Detail({ b, noticeHours, next, changed }: { b: Booking; noticeHours: nu
               const id = await ask(supabase.rpc("reschedule_booking", { p_id: b.id, p_starts_at: at }));
               say(`Moved to ${longDay(at)}.`);
               changed();
-              navigate(`/portal/bookings?open=${id}`, true);
+              navigate(`${BASE}/bookings?open=${id}`, true);
             })}>{busy ? "Moving…" : "Move to this time"}</button>
             <button type="button" className="btn btn--ghost" onClick={() => setMode("see")}>Keep the old time</button>
           </div>

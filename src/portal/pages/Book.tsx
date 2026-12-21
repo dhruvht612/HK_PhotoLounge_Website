@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { checkPhone, Field, useForm } from "../../admin/ui";
 import { photoUrl } from "../../data/photos";
 import { SERVICES } from "../../data/services";
-import { ask, explain, supabase, useLoad, type Row } from "../../lib/supabase";
+import { BASE, ask, explain, supabase, useLoad, type Row } from "../../lib/supabase";
 import { longDay, timeOf } from "../../lib/studioTime";
 import { Problem, useSend } from "../Auth";
 import { SlotPicker } from "../SlotPicker";
@@ -16,7 +16,7 @@ export function Book({ asked }: { asked: string | null }) {
   const services = useLoad(() => ask(supabase.from("services").select("*").eq("active", true).order("position")), []);
   return (
     <>
-      <Head title="Book a session" back={{ href: "/portal/bookings", label: "My bookings" }} />
+      <Head title="Book a session" back={{ href: `${BASE}/bookings`, label: "My bookings" }} />
       <Show from={services}>{(list) => <Steps list={list} asked={list.find((s) => s.id === asked)} />}</Show>
     </>
   );
@@ -63,7 +63,7 @@ function Steps({ list, asked }: { list: Row<"services">[]; asked?: Row<"services
         <span className="ptl-done__tick"><I.check size={28} /></span>
         <h2 ref={top} tabIndex={-1}>Your session is booked</h2>
         <p>{service.title} on {longDay(at)} at {timeOf(at)}. Harikishan has been told, and you can change it from your bookings.</p>
-        <div className="ptl-row"><a className="btn btn--solid" href={`/portal/bookings?open=${done}`}>See the booking</a><a className="btn btn--ghost" href="/portal">Go to overview</a></div>
+        <div className="ptl-row"><a className="btn btn--solid" href={`${BASE}/bookings?open=${done}`}>See the booking</a><a className="btn btn--ghost" href={BASE}>Go to overview</a></div>
       </section>
     );
   }

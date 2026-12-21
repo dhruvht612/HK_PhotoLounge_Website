@@ -41,7 +41,7 @@ assert.ok((await get(db.rpc('request_download', { p_photo: ready.id, p_version: 
 // Messages: an answer arrives and the page is told.
 const talk = await get(db.rpc('start_conversation', { p_subject: 'Hello', p_body: 'A question' }));
 await new Promise((done) => db.channel().on('postgres_changes', { table: 'notifications' }, async () => {
-  if ((await get(db.from('notifications').select().eq('link', `/portal/messages?open=${talk}`))).length) done();
+  if ((await get(db.from('notifications').select().eq('link', `/demo/messages?open=${talk}`))).length) done();
 }).subscribe());
 const thread = await get(db.from('messages').select().eq('conversation_id', talk).order('created_at'));
 assert.deepEqual(thread.map((m) => m.from_admin), [false, true]);

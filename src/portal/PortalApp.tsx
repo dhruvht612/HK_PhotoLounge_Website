@@ -2,9 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import "./portal.css";
 import type { IconName } from "../admin/icons";
 import { Avatar } from "../admin/ui";
-import { DEMO_PORTAL } from "../lib/config";
 import { navigate, pathOf, useUrl } from "../lib/router";
-import { ask, explain, sign, supabase, useLoad, type Row } from "../lib/supabase";
+import { ask, BASE, DEMO, explain, sign, supabase, useLoad, type Row } from "../lib/supabase";
 import { ago } from "../lib/studioTime";
 import { safeNext, useSession } from "../lib/useSession";
 import { AuthPage } from "./Auth";
@@ -21,16 +20,16 @@ import { Empty, I, IconButton, PortalContext, usePortal } from "./ui";
 
 interface Item { href: string; label: string; icon: IconName; /** Also on the phone's bottom bar. */ bar?: boolean }
 const NAV: Item[] = [
-  { href: "/portal", label: "Overview", icon: "dashboard", bar: true },
-  { href: "/portal/bookings", label: "My bookings", icon: "bookings", bar: true },
-  { href: "/portal/galleries", label: "My galleries", icon: "gallery", bar: true },
-  { href: "/portal/favourites", label: "Favourites", icon: "heart" },
-  { href: "/portal/downloads", label: "Downloads", icon: "download" },
-  { href: "/portal/messages", label: "Messages", icon: "inquiries", bar: true },
-  { href: "/portal/profile", label: "My profile", icon: "clients" },
+  { href: BASE, label: "Overview", icon: "dashboard", bar: true },
+  { href: `${BASE}/bookings`, label: "My bookings", icon: "bookings", bar: true },
+  { href: `${BASE}/galleries`, label: "My galleries", icon: "gallery", bar: true },
+  { href: `${BASE}/favourites`, label: "Favourites", icon: "heart" },
+  { href: `${BASE}/downloads`, label: "Downloads", icon: "download" },
+  { href: `${BASE}/messages`, label: "Messages", icon: "inquiries", bar: true },
+  { href: `${BASE}/profile`, label: "My profile", icon: "clients" },
 ];
-const AUTH: Record<string, "login" | "register" | "forgot"> = { "/portal/login": "login", "/portal/register": "register", "/portal/forgot": "forgot" };
-const isOn = (path: string, href: string) => path === href || (href !== "/portal" && path.startsWith(`${href}/`));
+const AUTH: Record<string, "login" | "register" | "forgot"> = { [`${BASE}/login`]: "login", [`${BASE}/register`]: "register", [`${BASE}/forgot`]: "forgot" };
+const isOn = (path: string, href: string) => path === href || (href !== BASE && path.startsWith(`${href}/`));
 
 export default function PortalApp() {
   const session = useSession();
@@ -38,7 +37,7 @@ export default function PortalApp() {
   const path = pathOf(url);
   const auth = AUTH[path];
   const inside = session.ready && session.role === "client";
-  const away = !session.ready ? null : !session.user && !auth ? `/portal/login?next=${encodeURIComponent(path + url.search)}` : inside && auth ? safeNext(url.searchParams.get("next")) : null;
+  const away = !session.ready ? null : !session.user && !auth ? `${BASE}/login?next=${encodeURIComponent(path + url.search)}` : inside && auth ? safeNext(url.searchParams.get("next")) : null;
 
   useEffect(() => { if (away) navigate(away, true); }, [away]);
   useEffect(() => {
@@ -50,7 +49,7 @@ export default function PortalApp() {
 
   if (!session.ready || away) return <div className="ptl ptl-splash" role="status"><span className="sr-only">Loading</span></div>;
   if (!session.user) return <div className="ptl"><AuthPage mode={auth} /></div>;
-  if (path === "/portal/reset") return <div className="ptl"><AuthPage mode="reset" /></div>;
+  if (path === `${BASE}/reset`) return <div className="ptl"><AuthPage mode="reset" /></div>;
   if (session.role === "admin") {
     return (
       <div className="ptl ptl-stop">
@@ -69,18 +68,18 @@ export default function PortalApp() {
 }
 
 function view(path: string, query: URLSearchParams) {
-  const gallery = /^\/portal\/galleries\/([0-9a-f-]{36})$/.exec(path)?.[1];
+  const gallery = /^\/(?:portal|demo)\/galleries\/([0-9a-f-]{36})$/.exec(path)?.[1];
   if (gallery) return <Gallery key={gallery} id={gallery} />;
   switch (path) {
-    case "/portal": return <Overview />;
-    case "/portal/bookings": return <Bookings openId={query.get("open")} />;
-    case "/portal/bookings/new": return <Book asked={query.get("service")} />;
-    case "/portal/galleries": return <Galleries />;
-    case "/portal/favourites": return <Favourites />;
-    case "/portal/downloads": return <Downloads />;
-    case "/portal/messages": return <Messages openId={query.get("open")} about={query.get("booking")} />;
-    case "/portal/profile": return <Profile />;
-    default: return <Empty title="This page does not exist" action={<a className="btn btn--solid" href="/portal">Go to your overview</a>}>The address may be mistyped, or the page may have moved.</Empty>;
+    case BASE: return <Overview />;
+    case `${BASE}/bookings`: return <Bookings openId={query.get("open")} />;
+    case `${BASE}/bookings/new`: return <Book asked={query.get("service")} />;
+    case `${BASE}/galleries`: return <Galleries />;
+    case `${BASE}/favourites`: return <Favourites />;
+    case `${BASE}/downloads`: return <Downloads />;
+    case `${BASE}/messages`: return <Messages openId={query.get("open")} about={query.get("booking")} />;
+    case `${BASE}/profile`: return <Profile />;
+    default: return <Empty title="This page does not exist" action={<a className="btn btn--solid" href={BASE}>Go to your overview</a>}>The address may be mistyped, or the page may have moved.</Empty>;
   }
 }
 
@@ -134,7 +133,7 @@ function Shell({ user, path, query }: { user: NonNullable<ReturnType<typeof useS
     return (
       <a key={n.href} href={n.href} aria-current={isOn(path, n.href) ? "page" : undefined} title={folded ? n.label : undefined}>
         <Icon size={20} /><span>{n.label}</span>
-        {n.href === "/portal/messages" && unreadMail && <b className="ptl-dot"><span className="sr-only">, unread</span></b>}
+        {n.href === `${BASE}/messages` && unreadMail && <b className="ptl-dot"><span className="sr-only">, unread</span></b>}
       </a>
     );
   };
@@ -150,9 +149,17 @@ function Shell({ user, path, query }: { user: NonNullable<ReturnType<typeof useS
           </button>
         </aside>
         <div className="ptl-body">
-          {DEMO_PORTAL && <p className="ptl-demo">Demo with sample photos and bookings. Nothing is saved or sent.</p>}
+          {DEMO && (
+            <p className="ptl-demo">
+              <strong>Demo</strong>
+              <span>You are looking around as a sample client. Try anything: nothing is saved or sent.</span>
+              <a href={BASE} target="_self">Start over</a>
+              <a href="/" target="_self">Leave the demo</a>
+            </p>
+          )}
           <header className="ptl-top">
-            <a className="ptl-brand" href="/portal">HK Photo Lounge</a>
+            <a className="ptl-brand" href={BASE}>HK Photo Lounge</a>
+            {DEMO && <span className="ptl-demo-tag">Demo</span>}
             <Notes />
             <Account />
           </header>

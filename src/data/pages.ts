@@ -76,4 +76,10 @@ export const PAGES: Page[] = [
     title: "Client portal | HK Photo Lounge",
     description: "Book sessions, open your private galleries and choose your photos.",
   },
+  {
+    // The same portal on a sample account, for anyone to try.
+    path: "/demo",
+    title: "Client portal demo | HK Photo Lounge",
+    description: "Try the client portal on a sample account: galleries, bookings, downloads and messages.",
+  },
 ];

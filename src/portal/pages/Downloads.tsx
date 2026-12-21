@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fmtBytes, plural } from "../../admin/lib/format";
 import { SUPABASE_URL } from "../../lib/config";
 import { useUrl } from "../../lib/router";
-import { ask, askAll, explain, supabase, useLoad, type Row } from "../../lib/supabase";
+import { ask, askAll, BASE, DEMO, explain, supabase, useLoad, type Row } from "../../lib/supabase";
 import { ago } from "../../lib/studioTime";
 import { withThumbs } from "../photos";
 import { Empty, Head, I, Show, usePortal } from "../ui";
@@ -38,15 +38,17 @@ export function Downloads() {
     const [file] = await ask(supabase.rpc("request_download", { p_photo: id, p_version: version }));
     save((await ask(supabase.storage.from(file.bucket).createSignedUrl(file.path, 60, { download: file.name }))).signedUrl, file.name);
   });
-  const zip = (gallery: string, version: Version, album?: string) => run((album ?? gallery) + version, async () => {
+  const zip = (gallery: string, version: Version, album: string | undefined, name: string) => run((album ?? gallery) + version, async () => {
     const ticket = await ask(supabase.rpc("request_zip", { p_gallery: gallery, p_version: version, ...(album && { p_album: album }) }));
-    save(`${SUPABASE_URL}/functions/v1/download-zip?ticket=${ticket}`);
+    // The demo packs the ZIP in the browser and answers with its address.
+    if (DEMO) save(ticket, `${name}${version === "web" ? " (web)" : ""}.zip`);
+    else save(`${SUPABASE_URL}/functions/v1/download-zip?ticket=${ticket}`);
     say("Your ZIP is being packed. It will appear in your downloads.");
   });
   const Zips = ({ g, a, n }: { g: Row<"galleries">; a?: string; n: string }) => (
     <span className="ptl-row">
-      <button type="button" className="ptl-chip" disabled={!!busy} onClick={() => zip(g.id, "full", a)} aria-label={`Download ${n} as a full-size ZIP`}><I.download /> Full size</button>
-      <button type="button" className="ptl-chip" disabled={!!busy} onClick={() => zip(g.id, "web", a)} aria-label={`Download ${n} as a web-size ZIP`}><I.download /> Web size</button>
+      <button type="button" className="ptl-chip" disabled={!!busy} onClick={() => zip(g.id, "full", a, n)} aria-label={`Download ${n} as a full-size ZIP`}><I.download /> Full size</button>
+      <button type="button" className="ptl-chip" disabled={!!busy} onClick={() => zip(g.id, "web", a, n)} aria-label={`Download ${n} as a web-size ZIP`}><I.download /> Web size</button>
     </span>
   );
 
@@ -59,7 +61,7 @@ export function Downloads() {
           const waiting = galleries.filter((g) => !ready.includes(g));
           return (
             <>
-              {!ready.length && <Empty title="Nothing to download yet" action={<a className="btn btn--ghost" href="/portal/galleries">My galleries</a>}>When your edited photos are approved, they appear here.</Empty>}
+              {!ready.length && <Empty title="Nothing to download yet" action={<a className="btn btn--ghost" href={`${BASE}/galleries`}>My galleries</a>}>When your edited photos are approved, they appear here.</Empty>}
               {ready.map((g) => {
                 const own = shots.filter((s) => s.gallery_id === g.id);
                 return (
@@ -84,7 +86,7 @@ export function Downloads() {
               {waiting.length > 0 && (
                 <section className="ptl-section">
                   <h2>Not ready yet</h2>
-                  <ul className="ptl-rows">{waiting.map((g) => <li key={g.id}><a href={`/portal/galleries/${g.id}`}><span><strong>{g.title}</strong><small>{isExpired(g) ? "This gallery has closed." : "The final photos have not been approved."}</small></span></a></li>)}</ul>
+                  <ul className="ptl-rows">{waiting.map((g) => <li key={g.id}><a href={`${BASE}/galleries/${g.id}`}><span><strong>{g.title}</strong><small>{isExpired(g) ? "This gallery has closed." : "The final photos have not been approved."}</small></span></a></li>)}</ul>
                 </section>
               )}
               {log.length > 0 && (

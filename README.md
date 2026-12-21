@@ -29,7 +29,8 @@ Every photograph is currently an Unsplash stand-in. Before launch, save the orig
 | `/portfolio` | All photographs. `?show=weddings` opens it filtered |
 | `/questions` | The FAQ |
 | `/contact` | The form. `?session=weddings` preselects the type of session |
-| `/portal` | The client portal: bookings, galleries, downloads and messages. Needs Supabase, or runs as a demo |
+| `/portal` | The client portal: bookings, galleries, downloads and messages. Needs Supabase |
+| `/demo` | The same portal on a sample account, for anyone to try. Needs nothing, and nothing is saved or sent |
 | `/#/admin` | The photographer's studio. Without Supabase, a demo with sample data and no login |
 
 The navigation bar holds About, Photography, Portfolio and "Book a session" (`NAV` in `src/data/site.ts`).
@@ -42,7 +43,7 @@ Each page sits over one photograph (`bg` on `Page` in `src/components/Backdrop.t
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to turn on the portal and the live studio.
 Without them the public site works as before.
-`VITE_DEMO_PORTAL=true` opens the portal on sample data instead (`src/portal/demo.ts`): no account, nothing saved or sent.
+`/demo` always runs the portal on sample data kept in the browser (`src/portal/demo.ts`), with or without them.
 A new database call in a portal page needs an answer there too. `supabase/README.md` covers the local setup, going online,
 emails, Google sign-in and how photos are kept private.
 

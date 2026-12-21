@@ -1,7 +1,7 @@
 import { plural } from "../../admin/lib/format";
 import { photoUrl } from "../../data/photos";
 import { SERVICES } from "../../data/services";
-import { supabase, useLoad } from "../../lib/supabase";
+import { BASE, supabase, useLoad } from "../../lib/supabase";
 import { longDay, timeOf } from "../../lib/studioTime";
 import { NoteList } from "../PortalApp";
 import { BOOKING_STATUS, Show, Status, usePortal } from "../ui";
@@ -29,8 +29,8 @@ export function Overview() {
         // Moved sessions are the same session, so they are counted once.
         const booked = bookings.filter((b) => b.status !== "rescheduled").length;
         const figures: [number, string, string][] = [
-          [booked, booked === 1 ? "booking" : "bookings", "/portal/bookings"], [ahead.length, "upcoming", "/portal/bookings"],
-          [open.length, open.length === 1 ? "gallery" : "galleries", "/portal/galleries"], [favourites, favourites === 1 ? "favourite" : "favourites", "/portal/favourites"],
+          [booked, booked === 1 ? "booking" : "bookings", `${BASE}/bookings`], [ahead.length, "upcoming", `${BASE}/bookings`],
+          [open.length, open.length === 1 ? "gallery" : "galleries", `${BASE}/galleries`], [favourites, favourites === 1 ? "favourite" : "favourites", `${BASE}/favourites`],
         ];
         return (
           <>
@@ -40,8 +40,8 @@ export function Overview() {
                 <h1>{greeting()}{first && `, ${first}`}.</h1>
                 <p>{line}</p>
                 <p className="ptl-row">
-                  {open[0] && <a className="btn btn--solid" href={`/portal/galleries/${open[0].id}`}>Open gallery</a>}
-                  <a className={`btn ${open[0] ? "btn--ghost" : "btn--solid"}`} href="/portal/bookings/new">Book a session</a>
+                  {open[0] && <a className="btn btn--solid" href={`${BASE}/galleries/${open[0].id}`}>Open gallery</a>}
+                  <a className={`btn ${open[0] ? "btn--ghost" : "btn--solid"}`} href={`${BASE}/bookings/new`}>Book a session</a>
                 </p>
               </div>
             </header>
@@ -51,7 +51,7 @@ export function Overview() {
                 <section className="ptl-section">
                   <h2>Upcoming session</h2>
                   {next ? (
-                    <a className="ptl-next" href={`/portal/bookings?open=${next.id}`}>
+                    <a className="ptl-next" href={`${BASE}/bookings?open=${next.id}`}>
                       <img src={photoUrl(words?.bg ?? "valley-at-dawn.jpg")} alt="" style={{ objectPosition: words?.bgPosition }} />
                       <dl className="ptl-facts">
                         <div><dt>Session</dt><dd>{next.services.title}</dd></div>
@@ -61,10 +61,10 @@ export function Overview() {
                         <div><dt>Status</dt><dd><Status is={next.status} label={BOOKING_STATUS[next.status]} /></dd></div>
                       </dl>
                     </a>
-                  ) : <p className="ptl-quiet">Nothing is booked. <a href="/portal/bookings/new">Choose a session</a></p>}
+                  ) : <p className="ptl-quiet">Nothing is booked. <a href={`${BASE}/bookings/new`}>Choose a session</a></p>}
                 </section>
                 <section className="ptl-section">
-                  <div className="ptl-section__head"><h2>Recent galleries</h2>{galleries.length > 2 && <a href="/portal/galleries">See all {plural(galleries.length, "gallery", "galleries")}</a>}</div>
+                  <div className="ptl-section__head"><h2>Recent galleries</h2>{galleries.length > 2 && <a href={`${BASE}/galleries`}>See all {plural(galleries.length, "gallery", "galleries")}</a>}</div>
                   {galleries.length ? <ul className="ptl-tiles">{galleries.slice(0, 2).map((g) => <li key={g.id}><GalleryTile g={g} /></li>)}</ul> : <p className="ptl-quiet">Your photos will appear here after a session.</p>}
                 </section>
               </div>
@@ -75,7 +75,7 @@ export function Overview() {
                 </section>
                 <section className="ptl-section">
                   <h2>Need something?</h2>
-                  <p className="ptl-quiet"><a href="/portal/messages?open=new">Write to Harikishan</a> or <a href="/portal/downloads">download your photos</a>.</p>
+                  <p className="ptl-quiet"><a href={`${BASE}/messages?open=new`}>Write to Harikishan</a> or <a href={`${BASE}/downloads`}>download your photos</a>.</p>
                 </section>
               </aside>
             </div>

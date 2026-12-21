@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ask, explain, forgetLinks, supabase } from "./supabase";
+import { ask, BASE, explain, forgetLinks, supabase } from "./supabase";
 
 export type Role = "client" | "admin";
 export interface Session {
@@ -40,4 +40,4 @@ export function useSession(): Session {
 }
 
 /** Only ever back into the portal, so a crafted link cannot send someone elsewhere after signing in. */
-export const safeNext = (next: string | null) => (next && /^\/portal(\/|\?|$)/.test(next) ? next : "/portal");
+export const safeNext = (next: string | null) => (next && new RegExp(`^${BASE}(/|\\?|$)`).test(next) ? next : BASE);

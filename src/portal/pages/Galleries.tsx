@@ -1,5 +1,5 @@
 import { plural } from "../../admin/lib/format";
-import { ask, sign, supabase, useLoad, type Row } from "../../lib/supabase";
+import { BASE, ask, sign, supabase, useLoad, type Row } from "../../lib/supabase";
 import { dayOf, plainDay } from "../../lib/studioTime";
 import { Empty, Head, I, SELECTION_STATUS, Show, Status, usePortal } from "../ui";
 
@@ -20,7 +20,7 @@ export function GalleryTile({ g }: { g: GalleryCard }) {
   const over = isExpired(g);
   const status = g.photo_selections?.status;
   return (
-    <a className={`ptl-tile ${over ? "is-over" : ""}`} href={`/portal/galleries/${g.id}`}>
+    <a className={`ptl-tile ${over ? "is-over" : ""}`} href={`${BASE}/galleries/${g.id}`}>
       <span className="ptl-tile__photo">{g.image ? <img src={g.image} alt="" loading="lazy" /> : <I.image size={28} />}</span>
       <strong>{g.title}</strong>
       <span>{[g.services?.title, g.shoot_date && plainDay(g.shoot_date)].filter(Boolean).join(", ")}</span>

@@ -20,6 +20,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* While the portal or the studio downloads. */
+.app-wait { display: grid; place-items: center; min-height: 100dvh; }
+.app-wait::after { content: ""; width: 28px; height: 28px; border: 2px solid rgba(241, 238, 230, 0.16); border-top-color: var(--accent); border-radius: 50%; animation: app-turn 0.9s linear infinite; }
+@keyframes app-turn { to { transform: rotate(1turn); } }
+
 body.is-locked {
   overflow: hidden;
 }
